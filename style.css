@@ -615,3 +615,5 @@ html body .xchr.flotte.plein .chip svg{width:min(56px,9vh);height:min(56px,9vh)}
 }
 /* v6.11 · sélecteur de séance « piste » : sur petit téléphone, la flèche ▾ s'efface pour laisser lire le nom de l'appli (la piste suffit à signaler le sélecteur) */
 @media (max-width:400px){header button.bseance{padding-left:8px;padding-right:8px}header button.bseance .eps-se-txt span{display:none}}
+/* v6.17 : « Corriger à la main » sous « Compter en direct » (3’) */
+button.lien{display:block;margin:10px 0 4px;min-height:44px;padding:0 4px;border:0;background:none;color:inherit;font:inherit;font-weight:700;text-decoration:underline;cursor:pointer}

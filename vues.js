@@ -322,6 +322,15 @@ function stp(path,d,o){o=o||{};const v=getPath(d,path),st=o.step||1;const w=o.ch
 function tstp(path,d,o){o=o||{};const v=getPath(d,path);const w=o.chk?o.chk(parseT(v)):'';const b=(dl,l)=>o.peu&&Math.abs(dl)>1?'':`<button type="button" class="sb ${Math.abs(dl)>1?'s5':''}" data-stp="${path}" data-tm="1" data-dl="${dl}" data-o="${sbOpt(o)}">${l}</button>`;
   return `<span class="stp tm">${b(-5,'−5')}${b(-1,'−1')}<input class="in" data-p="${path}" inputmode="text" value="${v==null?'':esc(v)}" placeholder="${esc(o.ph||'')}">${b(1,'+1')}${b(5,'+5')}</span>${w?`<span class="vw">⚠ ${w}</span>`:''}`}
 /* contrôles de vraisemblance */
+/* v6.17 : le 3’ se compte avec « Compter en direct ». Les cases tours / plots n'apparaissent qu'en cas de besoin :
+   saisie à corriger (valeur impossible, mi-course manquante, distance inhabituelle), ancienne saisie à la main, ou bouton « Corriger à la main ». */
+const MANU=new Set();
+function c3manuel(c,dd,a1){if(MANU.has(a1))return true;if(!c)return false;const has=k=>num(c[k])!=null;
+  if(!has('ft')&&!has('mt'))return false;            /* rien encore : seul le comptage en direct */
+  if(!c.lt)return true;                               /* saisi à la main avant : on garde les cases */
+  if(!has('mt')||!has('mp')||!has('fp'))return true;  /* mi-course ou plot manquant */
+  return !!(CHK.tours(num(c.mt))||CHK.tours(num(c.ft))||CHK.plot(num(c.mp))||CHK.plot(num(c.fp))||(dd!=null&&CHK.d3(dd)))}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-manu]');if(!b)return;e.preventDefault();MANU.add(b.dataset.manu);keepScroll(render)});
 const CHK={
  tours:x=>x!=null&&x>9?'plus de 9 tours en 3’ ? Vérifie.':'',
  plot:x=>x!=null&&(x<0||x>199)?'le plot se compte de 0 à 190 m depuis la ligne.':'',
@@ -366,8 +375,9 @@ function blockView(b,s,run,d,vma){
      <label>Distance visée (m) ${stp(a1+'.v',d,{step:10,min:200,max:1200,start:sug||600,ph:sug?String(sug):'',chk:CHK.d3})}</label>
      ${v!=null&&vma&&!ambition('c3',Object.assign({},d,{_v:vma}),a1)?`<p class="vw">⚠ Projet prudent : il ne comptera pas comme tenu. Vise au moins ${Math.ceil(AMB*dist(180,vma)/10)*10} m (95 % de ta VMA).</p>`:''}${pronoField(s,b,d)}${sug?`<p class="muted small">À 100 % de ta VMA : ${sug} m (mi-course ${R(sug/20)*10} m).${calcLink({pct:100,mode:'dur',sec:180})}</p>`:''}
      <button class="btn live" data-live="dur|${a1}">⏱ Compter en direct (tours, bip à 1’30 et 3’)</button>
-     <div class="row wrap"><label>Mi-course 1’30 : tours ${stp(a1+'.mt',d,{min:0,max:9,start:1,chk:CHK.tours})}</label><label>+ plot (m) ${stp(a1+'.mp',d,{step:10,min:0,max:190,start:100,chk:CHK.plot})}</label></div>
-     <div class="row wrap"><label>Arrivée 3’ : tours ${stp(a1+'.ft',d,{min:0,max:9,start:num(c.mt)!=null?num(c.mt)*2:2,chk:CHK.tours})}</label><label>+ plot (m) ${stp(a1+'.fp',d,{step:10,min:0,max:190,start:100,chk:CHK.plot})}</label></div>
+     ${c3manuel(c,dd,a1)?`<div class="row wrap"><label>Mi-course 1’30 : tours ${stp(a1+'.mt',d,{min:0,max:9,start:1,chk:CHK.tours})}</label><label>+ plot (m) ${stp(a1+'.mp',d,{step:10,min:0,max:190,start:100,chk:CHK.plot})}</label></div>
+     <div class="row wrap"><label>Arrivée 3’ : tours ${stp(a1+'.ft',d,{min:0,max:9,start:num(c.mt)!=null?num(c.mt)*2:2,chk:CHK.tours})}</label><label>+ plot (m) ${stp(a1+'.fp',d,{step:10,min:0,max:190,start:100,chk:CHK.plot})}</label></div>`
+     :`<button type="button" class="lien small" data-manu="${a1}">✏️ Corriger à la main (tours et plots)</button>`}
      ${dd!=null&&CHK.d3(dd)?`<p class="vw">⚠ ${CHK.d3(dd)}</p>`:''}
      <div class="outs">${out('Distance réalisée',fM(dd),'hi')}${out('Mi-course',fM(h))}${out('2e moitié − 1re',rg==null?'–':(rg>=0?'+':'')+R(rg)+' m '+(rg>=-10?'✓ régulier':'✗'))}${out('Projet',v!=null&&dd!=null?(Math.abs(dd-v)<=10?(vma&&!ambition('c3',Object.assign({},d,{_v:vma}),a1)?'tenu, mais trop prudent : ne compte pas':'✓ tenu'):'✗ écart '+R(dd-v)+' m'):'–')}</div>
      ${lapChart(c.lt)}</section>`}
@@ -628,7 +638,7 @@ const fTd=s=>{const m=Math.floor(s/60),r=s-m*60;return m+'’'+(r<10?'0':'')+r.t
 function plotGrid(tag){return `<div class="pgrid">${Array.from({length:20},(_,i)=>i*10).map(x=>`<button class="chip" data-lvp="${tag}|${x}">${x}</button>`).join('')}</div>`}
 function liveRender(){const L=LIVE;if(!L)return;const run=curBin().runners[V.ri||0];let body='';
   if(L.kind==='dur'){const c3=L.key!=='m130';const nl=L.laps.length;
-    if(L.stage==='ready')body=`<p>Touche <b>Départ</b> au coup de sifflet, puis <b>TOUR</b> à chaque passage de ${esc(run.prenom)} sur la ligne. La tablette bipe à ${fT(L.dur/2)} et à ${fT(L.dur)}.</p><button class="btn pri huge" data-lv="go">▶ Départ</button>`;
+    if(L.stage==='ready')body=`<p>Touche <b>Départ</b> au coup de sifflet, puis <b>TOUR</b> à chaque passage ${/^[aeiouyhàâéèêëîïôöûüœ]/i.test(run.prenom||'')?'d’':'de '}${esc(run.prenom)} sur la ligne. La tablette bipe à ${fT(L.dur/2)} et à ${fT(L.dur)}.</p><button class="btn pri huge" data-lv="go">▶ Départ</button>`;
     else if(L.stage==='run'){const needMid=c3&&L.b1&&L.mid==null;
       body=`<div class="lvt" id="lvt">${fTd(lvEl())}</div><div class="lvn">${nl} tour${nl>1?'s':''}</div>
        ${needMid?`<p class="warn center"><b>Mi-course !</b> Touche le plot où est ${esc(run.prenom)} (m depuis la ligne) :</p>${plotGrid('mid')}`:''}
@@ -643,7 +653,7 @@ function liveRender(){const L=LIVE;if(!L)return;const run=curBin().runners[V.ri|
     else body=`<div class="outs">${out('Passage 250 m',fTd(L.mid))}${out('Temps final',fTd(L.end),'hi')}${out('2e 250 − 1er',((L.end-2*L.mid)>=0?'+':'−')+Math.abs(L.end-2*L.mid).toFixed(1).replace('.',',')+' s')}</div>
       <div class="row wrap"><button class="btn pri big" data-lv="save">Enregistrer</button><button class="btn" data-lv="again">Recommencer</button></div>`}
   if(L.stage==='ready')body+=SIFBT();
-  modal(`<h2>⏱ ${L.kind==='dur'?(L.key==='m130'?'1’30 mesuré':'Compter le 3’'):'Chrono 500 m'} · ${esc(run.prenom)}</h2>${body}`);
+  modal(`<h2>⏱ ${L.kind==='dur'?(L.key==='m130'?'1’30 mesuré':'Compter le 3’'):'Chrono 500 m'} ${/^[aeiouyhàâéèêëîïôöûüœ]/i.test(run.prenom||'')?'d’':'de '}${esc(run.prenom)}</h2>${body}`);   /* « de Léa » : celui qui court, pas celui qui note */
 }
 function liveTick(){const L=LIVE;if(!L||L.stage!=='run')return;const e=lvEl();const el=$('#lvt');if(el)el.textContent=fTd(e);
   if(L.kind==='dur'){if(!L.b1&&e>=L.dur/2){L.b1=true;if(!SIF('mi'))beep(1200,250);liveRender()}if(e>=L.dur){L.stage='stop';if(!SIF('fin'))beep(700,700);liveRender()}}

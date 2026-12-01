@@ -617,3 +617,9 @@ html body .xchr.flotte.plein .chip svg{width:min(56px,9vh);height:min(56px,9vh)}
 @media (max-width:400px){header button.bseance{padding-left:8px;padding-right:8px}header button.bseance .eps-se-txt span{display:none}}
 /* v6.17 : « Corriger à la main » sous « Compter en direct » (3’) */
 button.lien{display:block;margin:10px 0 4px;min-height:44px;padding:0 4px;border:0;background:none;color:inherit;font:inherit;font-weight:700;text-decoration:underline;cursor:pointer}
+
+/* v6.18 : explication des cibles (« Tu cours 3’ à 100 % de ta VMA… ») */
+.expl{background:var(--soft);border-left:4px solid var(--acc);border-radius:10px;padding:8px 10px;margin:6px 0 10px;font-size:16px;line-height:1.35}
+.expl p{margin:2px 0}.expl .exv{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.expl .stp{margin:0}.expl .stp .in{width:64px;max-width:64px;padding:4px 2px;font-weight:700}.expl .sb{min-width:40px;min-height:40px}
+.expl .stp .in::placeholder{color:var(--fg);opacity:1}

@@ -135,6 +135,30 @@ function calcOut(){
 }
 const calcLink=(o)=>` <button class="lnk small" data-calc='${JSON.stringify(o)}'>comment ?</button>`;
 
+/* ---------- explication des cibles (v6.18) ----------
+   « Tu cours 3’ à 100 % de ta VMA. Ta VMA : [− 12 +] km/h → 12 km/h. Tu dois donc parcourir 600 m. »
+   La VMA se règle au pas de 0,5 directement dans l'explication (même champ « vj » que la carte des objectifs). */
+function itemsBloc(b,s,run,v){const [ty,a1,a2,a3]=b;const I=[];if(!v)return I;
+  const dur=(q,pct,sec,res,plus,verbe)=>I.push({q,pct,mode:'dur',sec,res,plus,verbe:verbe||'parcourir'});
+  if(ty==='c3'&&a1==='c3'){const d3=R(dist(180,v)/10)*10;dur('3’',100,180,d3+' m',`${R(d3/20)*10} m à 1’30`)}
+  if(ty==='p130'&&a1==='p'){const k=p130Pct(s.id),sug=R(dist(90,v*k)/5)*5;dur('1’30',R(k*100),90,sug+' m',`${R(sug/2)} m à 45" · ton projet de départ, à ajuster`)}
+  if(ty==='m130')dur('1’30',105,90,'≈ '+R(dist(90,v*1.05)/5)*5+' m');
+  if(ty==='i36')dur('36"',a1,36,`plot n° ${fP(v*a1/100)}`,`${R(v*a1/100*10)} m`,'atteindre le');
+  if(ty==='i112')dur('1’12',a1,72,`coupelle n° ${fP(v*a1/100)}`,`${R(v*a1/100*20)} m`,'atteindre la');
+  if(ty==='ser')[...new Map(a3.map(r=>[r[0]+'|'+pctRow(r),r])).values()].forEach(r=>{const p=pctRow(r);I.push({q:r[0]+' m',pct:R(p),mode:'dist',dist:r[0],res:fT(tSec(r[0],v*p/100))})});
+  if(ty==='c500'&&s.eval){const t=tSec(500,v*P500);I.push({q:'500 m',pct:R(P500*100),mode:'dist',dist:500,res:fT(t),plus:`passage au 250 m en ${fT(t/2)}`})}
+  return I}
+function explBloc(b,s,run,d,v){const I=itemsBloc(b,s,run,v);if(!I.length)return '';
+  const vMes=vmaOf(run,s.id),mod=vjOf(d)!=null&&vMes!=null&&Math.abs(vjOf(d)-vMes)>0.05;
+  const st=stp('vj',d,{step:VJ_PAS,min:VJ_MIN,max:VJ_MAX,start:vMes?R(vMes*2)/2:12,ph:vMes?fV(vMes):'',cls:'vjx'+(mod?' modin':'')});
+  const sp=it=>f1(v*it.pct/100),cl=it=>calcLink(it.mode==='dur'?{pct:it.pct,mode:'dur',sec:it.sec}:{pct:it.pct,mode:'dist',dist:it.dist});
+  const fin=it=>it.mode==='dist'?`le courir en <b>${it.res}</b>`:`${it.verbe} <b>${it.res}</b>`;
+  if(I.length===1){const it=I[0];return `<div class="expl"><p>Tu cours <b>${it.q}</b> à <b>${it.pct} %</b> de ta VMA.</p>
+    <p class="exv">Ta VMA ${st} km/h${it.pct===100?'':` → <b>${sp(it)} km/h</b>`}</p>
+    <p class="exr">Tu dois donc ${fin(it)}${it.plus?` <span class="muted">(${it.plus})</span>`:''}.${cl(it)}</p></div>`}
+  return `<div class="expl"><p class="exv">Ta VMA ${st} km/h</p>${I.map(it=>`<p>• <b>${it.q}</b> à <b>${it.pct} %</b> = ${sp(it)} km/h → ${fin(it)}${it.plus?` <span class="muted">(${it.plus})</span>`:''}${cl(it)}</p>`).join('')}</div>`}
+const avecExpl=(h,b,s,run,d,v)=>{const e=explBloc(b,s,run,d,v);return e?h.replace('</h3>','</h3>'+e):h};
+
 /* ---------- carte « Mes objectifs du jour » ---------- */
 /* v6.1 : plus de « calcule d'abord, puis vérifie » : les objectifs s'affichent directement.
    En S3, T3 et T4, la carte reste ouverte en haut de la séance (ailleurs, elle se replie). */
@@ -165,7 +189,7 @@ function objCard(s,run,d,vMes,v){
   const r_=`<section class="card obj ${mod?'mod':''}"><h3>🎯 Mes objectifs du jour</h3>
    <div class="row wrap"><label>Ma VMA du jour (km/h) ${stp('vj',d,{step:VJ_PAS,min:VJ_MIN,max:VJ_MAX,start:vMes?R(vMes*2)/2:12,ph:vMes?fV(vMes):'',cls:mod?'modin':'',chk:x=>x!=null&&(x<7||x>22)?'VMA inhabituelle : vérifie.':''})}</label>
    <p class="small ${mod?'warn':'muted'}">${vMes?(mod?`⚠ VMA modifiée (mesurée : ${fV(vMes)} km/h). Le prof le verra.`:`${T?'VMA mesurée':'Vitesse sur 3’ mesurée'} en ${src} : ${fV(vMes)} km/h.`):'Pas de VMA mesurée : entre celle que le prof t’a donnée.'}</p></div>
-   ${!v?'':`<ul class="objl">${L.map(o=>`<li><span>${o[0]}</span><b>${o[1]}</b>${calcLink(o[2])}</li>`).join('')}</ul>`}</section>`;
+   ${!v?'':`<ul class="objl">${L.map(o=>`<li><span>${o[0]}</span><b>${o[1]}</b>${o[2]&&o[2].pct?`<span class="muted small"> · ${o[2].pct} % de ${fV(v)} = ${f1(v*o[2].pct/100)} km/h</span>`:''}${calcLink(o[2])}</li>`).join('')}</ul>`}</section>`;
   return replie?r_.replace('<section class="card obj','<details class="card obj').replace('<h3>🎯 Mes objectifs du jour</h3>','<summary class="objs"><b>🎯 Mes objectifs du jour</b> <span class="muted small">· touche pour les revoir</span></summary>').replace(/<\/section>$/,'</details>'):r_;
 }
 /* coach habituel : le coureur suivant du groupe (binôme : l'autre ; trinôme : A→B→C→A), s'il est là */
@@ -214,7 +238,7 @@ function decorate(html,B,s,d,b,ri,ens){
   return html.slice(0,k)+`<button type="button" class="np lnkbtn ${np?'on':''}" data-np="${esc(npKey(B))}">${np?'↩ Finalement réalisé':'⏭ Passer / non réalisé'}</button>`+html.slice(k)}
 function ensembleView(B,s,b){
   const parts=b.runners.map((r,i)=>{const rs=sessFor(r,s.id),M=isM(r),d=sd(r,rs.id),vM=M?vmmOf(r,rs.id):vmaOf(r,rs.id),v=M?vM:(vjOf(d)||vM);
-    let h=withHelp(blockView(B,rs,r,d,v),B[0],B,rs).replace(/data-(p|stp|set|tog)="/g,`data-rn="${i}" data-$1="`);return {r,i,h}});
+    let h=withHelp(avecExpl(blockView(B,rs,r,d,v),B,rs,r,d,v),B[0],B,rs).replace(/data-(p|stp|set|tog)="/g,`data-rn="${i}" data-$1="`);return {r,i,h}});
   const first=parts[0].h,h3=(first.match(/<h3>[\s\S]*?<\/h3>/)||[''])[0];
   const inner=x=>{const a=x.indexOf('</h3>');const b2=x.lastIndexOf('</section>');return x.slice(a+5,b2)};
   return `<section class="card">${h3}<div class="ens">${parts.map(({r,i,h})=>`<div class="ens-c c${COUL[i]||'a'}"><b class="ens-n">${esc(r.prenom)}</b>${inner(h)}</div>`).join('')}</div></section>`}
@@ -234,7 +258,7 @@ function sessView(){
   /* S3, T3, T4 : la carte des objectifs reste ouverte EN HAUT de la séance. */
   const calcAvant=!M&&OBJ_OUVERTS.includes(s.id)&&vma;
   if(ph==='fin')return head+phases+`<section class="card thin"><p class="small"><b>Après les étirements, 5 minutes :</b> chacun remplit son bilan, puis le binôme envoie la séance.</p></section>
-  ${stepsBar(s,d)}${blocs.map(B=>stepWrap(withHelp(blockView(B,s,run,d,vma),B[0],B,s),B,s,d)).join('')}
+  ${stepsBar(s,d)}${blocs.map(B=>stepWrap(withHelp(avecExpl(blockView(B,s,run,d,vma),B,s,run,d,vma),B[0],B,s),B,s,d)).join('')}
   ${stepWrap(withHelp(bilanView(s,run,d,t,n,vma),'bilan',[],s),['bilan'],s,d)}`+qrBtn;
   const obj=M?'':objCard(s,run,d,vMes,vma);
   return head+`<div class="coachline mini ${co.need?'warn':''}"><span>Coach de ${esc(run.prenom)} : <b>${co.n?esc(co.n):'à choisir'}</b>${co.rep?` <span class="tag">remplaçant · ${esc(WHY_TXT[co.why]||'')}</span>`:''}</span>
@@ -246,7 +270,7 @@ function sessView(){
   ${calcAvant?obj:''}
   ${stepsBar(s,d)}
   ${blocs.map(B=>{const ens=ENSEMBLE.includes(B[0])&&b.runners.length>1;const bin=BINOME.includes(B[0])&&b.runners.length>1;
-    const h=ens?ensembleView(B,s,b):bin?withHelp(blockView(B,s,b.runners[0],sd(b.runners[0],s.id),vma),B[0],B,s).replace(/data-(p|stp|set|tog)="/g,'data-rn="0" data-bin="1" data-$1="'):withHelp(blockView(B,s,run,d,vma),B[0],B,s);return stepWrap(decorate(h,B,s,d,b,ri,ens),B,s,d)}).join('')}
+    const h=ens?ensembleView(B,s,b):bin?withHelp(avecExpl(blockView(B,s,b.runners[0],sd(b.runners[0],s.id),vma),B,s,b.runners[0],sd(b.runners[0],s.id),vma),B[0],B,s).replace(/data-(p|stp|set|tog)="/g,'data-rn="0" data-bin="1" data-$1="'):withHelp(avecExpl(blockView(B,s,run,d,vma),B,s,run,d,vma),B[0],B,s);return stepWrap(decorate(h,B,s,d,b,ri,ens),B,s,d)}).join('')}
   ${b.runners.length>1?`<style>body{background:var(--run-${COUL[ri]||'a'})!important}</style>`:''}
   <button type="button" class="pouls-fab" data-pls="1" aria-label="Prendre mon pouls">❤ Pouls</button>
   <div class="xchr flotte" role="group" aria-label="Chronomètre"><button type="button" class="xc-min" data-xc="min" aria-label="Réduire le chronomètre">${XC_ICO.min}<span>Réduire</span></button><button type="button" class="xc-plein" data-xc="plein" aria-label="Agrandir le chronomètre en plein écran" title="Plein écran"><b class="xchr-t">0:00,0</b><span class="xc-agr">${XC_ICO.agr}</span></button><button type="button" class="chip xc-go" data-xc="go" data-e="zero" aria-label="Démarrer le chronomètre" title="Démarrer">${XC_ICO.play}</button><button type="button" class="chip xc-raz" data-xc="r" aria-label="Remettre le chronomètre à zéro" title="Remettre à zéro" disabled>${XC_ICO.raz}</button></div>
@@ -373,7 +397,7 @@ function blockView(b,s,run,d,vma){
   if(ty==='c3'){const c=d[a1]||{};const dd=c3dist(c),h=c3half(c),rg=c3reg(c),v=num(c.v);const sug=vma?R(dist(180,vma)/10)*10:null;
     return `<section class="card"><h3>${esc(a2)} ${who('CR')}</h3>
      <label>Distance visée (m) ${stp(a1+'.v',d,{step:10,min:200,max:1200,start:sug||600,ph:sug?String(sug):'',chk:CHK.d3})}</label>
-     ${v!=null&&vma&&!ambition('c3',Object.assign({},d,{_v:vma}),a1)?`<p class="vw">⚠ Projet prudent : il ne comptera pas comme tenu. Vise au moins ${Math.ceil(AMB*dist(180,vma)/10)*10} m (95 % de ta VMA).</p>`:''}${pronoField(s,b,d)}${sug?`<p class="muted small">À 100 % de ta VMA : ${sug} m (mi-course ${R(sug/20)*10} m).${calcLink({pct:100,mode:'dur',sec:180})}</p>`:''}
+     ${v!=null&&vma&&!ambition('c3',Object.assign({},d,{_v:vma}),a1)?`<p class="vw">⚠ Projet prudent : il ne comptera pas comme tenu. Vise au moins ${Math.ceil(AMB*dist(180,vma)/10)*10} m (95 % de ta VMA).</p>`:''}${pronoField(s,b,d)}
      <button class="btn live" data-live="dur|${a1}">⏱ Compter en direct (tours, bip à 1’30 et 3’)</button>
      ${c3manuel(c,dd,a1)?`<div class="row wrap"><label>Mi-course 1’30 : tours ${stp(a1+'.mt',d,{min:0,max:9,start:1,chk:CHK.tours})}</label><label>+ plot (m) ${stp(a1+'.mp',d,{step:10,min:0,max:190,start:100,chk:CHK.plot})}</label></div>
      <div class="row wrap"><label>Arrivée 3’ : tours ${stp(a1+'.ft',d,{min:0,max:9,start:num(c.mt)!=null?num(c.mt)*2:2,chk:CHK.tours})}</label><label>+ plot (m) ${stp(a1+'.fp',d,{step:10,min:0,max:190,start:100,chk:CHK.plot})}</label></div>`

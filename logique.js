@@ -33,9 +33,12 @@ function vmaOf(run,sid){
      Pour les récupérations et les séries marquées 'E' : VMA estimée = vitesse du 3’ × 0,86 (VMA_3). */
   if(cy==='S'){const v6=se.s6&&c3dist(se.s6.c3);if(i>=6&&v6)return v6/50;
     /* v2.0 : S2 = test 36"/24" (VMA mesurée) → vitesse sur 3’ estimée = VMA ÷ 0,86 ; dès la S4, le 3’ couru en S3 la remplace */
-    const vt2=testVma(se.s2&&se.s2.ts),v3=vt2&&se.s3&&c3dist(se.s3.c3);if(i>=3&&v3)return v3/50;
+    /* v6.21 : le 3’ de S3 sert même sans test 36"/24" en S2 (élève absent en S2) */
+    const vt2=testVma(se.s2&&se.s2.ts),v3=se.s3&&c3dist(se.s3.c3);if(i>=3&&v3)return v3/50;
     /* v5.3 : en S3 (premier 3' couru), vitesse sur 3' estimée = VMA du 36"/24" × 1,07 (un 3' à fond se court vers 105-110 % de la VMA) ; en S2, inchangé */
     if(i===2&&vt2)return vt2*1.07;if(i>=1&&vt2)return vt2/VMA_3;
+    /* v6.21 : ni test ni 3’ précédent → le 3’ couru plus tôt dans la séance du jour (ex. S4 : le 3’ avant les 400 m + 200 m) */
+    const vj3=i>=2&&se[sid]&&c3dist(se[sid].c3);if(vj3)return vj3/50;
     const v2=se.s2&&c3dist(se.s2.t3m);if(i>=1&&v2)return v2/50;   /* anciens carnets : test de 3’ en S2 */
     const al=se.s1&&se.s1.al;const v1=al?(al[3]&&num(al[3].re)!=null?num(al[3].re):(al[2]?num(al[2].re):null)):null;   /* v4.3 : 3 allures, « à fond » = 3e */return v1||num(run.vmaManuelle)||null}
   /* Terminale : test 36"/24" en T2, re-test en T5 (anciens carnets : T6) */

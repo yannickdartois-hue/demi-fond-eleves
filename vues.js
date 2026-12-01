@@ -151,8 +151,13 @@ function itemsBloc(b,s,run,v){const [ty,a1,a2,a3]=b;const I=[];if(!v)return I;
 /* Seconde : la référence est la vitesse sur 3’ (pas la VMA) ; Terminale : la VMA du 36"/24". Repère de ressenti à côté du % (v6.20). */
 function ressenti(p,T){if(T)return p<85?'tu peux parler':p<100?'soutenu, phrases courtes':p===100?'tu ne parles plus':p<=115?'plus vite que ta VMA':'très vite, sur court';
   return p<90?'tu peux parler':p<100?'un peu sous ton 3’':p===100?'tu ne parles plus, sans être à bloc':p<=112?'plus vite que ton 3’':'très vite, sur court'}
-function explBloc(b,s,run,d,v){const I=itemsBloc(b,s,run,v);if(!I.length)return '';
+function explBloc(b,s,run,d,v){
   const T=s.id[0]==='t',REF=T?'ta VMA':'ta vitesse sur 3’',LAB=T?'Ta VMA':'Ta vitesse sur 3’',rs=it=>` <span class="exs">(${ressenti(it.pct,T)})</span>`;
+  /* v6.21 : pas de référence dans le carnet → au lieu de « ? », on dit ce qui manque et on laisse la régler ici */
+  if(!v){if(!itemsBloc(b,s,run,12).length||isM(run))return '';
+    return `<div class="expl manque"><p>⚠ Il manque ${REF} : ${T?'pas de test 36"/24" noté':'pas de 3’ ni de test 36"/24" noté'} dans ton carnet. Demande-la à ton prof, puis règle-la ici :</p>
+    <p class="exv">${LAB} ${stp('vj',d,{step:VJ_PAS,min:VJ_MIN,max:VJ_MAX,start:12,ph:'',cls:'vjx'})} km/h</p></div>`}
+  const I=itemsBloc(b,s,run,v);if(!I.length)return '';
   const vMes=vmaOf(run,s.id),mod=vjOf(d)!=null&&vMes!=null&&Math.abs(vjOf(d)-vMes)>0.05;
   const st=stp('vj',d,{step:VJ_PAS,min:VJ_MIN,max:VJ_MAX,start:vMes?R(vMes*2)/2:12,ph:vMes?fV(vMes):'',cls:'vjx'+(mod?' modin':'')});
   const note=mod?`<span class="exm">⚠ mesurée : ${fV(vMes)} <button type="button" class="lnk small" data-set="vj" data-v="">↺ la reprendre</button></span>`:'';
@@ -386,7 +391,7 @@ function blockView(b,s,run,d,vma){
   if(ty==='grp')return `<section class="card"><h3>3 · Mon groupe de vitesse ${who('R')}</h3>${segv('grp',d,[['G1','G1'],['G2','G2'],['G3','G3'],['G4','G4']])}<p class="muted small">Ouvre « Mes cibles » : elles sont calculées avec ta VMA de travail.</p></section>`;
   if(ty==='i36'||ty==='i36m'){const plan=ty==='i36'?Array(a2).fill(a1):[].concat(...a1.map(r=>Array(r[1]).fill(r[0])));const nrep=plan.length;const reps=(d.i36||[]);const np=reps.filter(x=>x==='P').length;
     const title=ty==='i36'?`36"/36" au plot cible à ${a1} %`:'Intermittent 36"/36" : 110 % puis 120 %';
-    const cibles=[...new Set(plan)].map(p=>out('Plot à '+p+' %',vma?'n° '+fP(vma*p/100):'?','hi')).join('');
+    const cibles=[...new Set(plan)].map(p=>out('Plot à '+p+' %',vma?'n° '+fP(vma*p/100):'—','hi')).join('');
     return `<section class="card"><h3>${title} ${who('C')}</h3><div class="outs">${cibles}${out('« Pile »',np+' / '+nrep)}</div>${calcLink({pct:plan[0],mode:'dur',sec:36})}
      <p class="muted small">Touche chaque répétition : T = trop tôt, P = pile au plot, L = trop tard.</p>
      <div class="reps">${plan.map((p,i)=>`<div class="rep"><span>${i+1}</span>${ty==='i36m'?`<small>${p}%</small>`:''}${['T','P','L'].map(x=>`<button class="chip sm ${reps[i]===x?'on '+x:''}" data-set="i36.${i}" data-v="${x}">${x}</button>`).join('')}</div>`).join('')}</div></section>`}
@@ -528,7 +533,7 @@ function blockView(b,s,run,d,vma){
       <p class="${reste?'':'ok'}"><b>${nf} / ${a3.length}</b> faites · ${reste?`il te reste <b>${reste} × ${a3[0][0]} m</b>`:'série terminée ✓'}</p></div>`:'';
     return `<section class="card"><h3>${esc(a2)} ${who('C')}</h3>${prog}<p class="muted small">${isM(run)?`Toujours un pied au sol. Récupération : ${esc(a3[0][2]||'1’30')} de marche lente entre deux. Temps prévu calculé avec ta vitesse de marche.`:`En alternance dans le binôme : la course de l’un est la récupération de l’autre. Temps prévu calculé avec ${s.id[0]==='s'?'ta vitesse sur 3’ (ou ta VMA estimée, quand c’est indiqué)':'ta VMA'}.`}</p>
      ${a3.map((r,i)=>{const pv=prevu(r[0],pctRow(r),vma);const t=parseT(rows[i]&&rows[i].tr);const ok=t!=null&&pv?Math.abs(t-pv)<=2:null;
-      return `<div class="srow s400${alt&&fait(i)?' fait':''}"><b class="sl">${i+1}. ${r[0]} m ${alt&&fait(i)?'<span class="tag okt">✓ faite</span>':''} ${okb(ok)}</b><div class="cible400"><span>À faire en</span><b>${pv?fT(pv):'?'}</b></div>
+      return `<div class="srow s400${alt&&fait(i)?' fait':''}"><b class="sl">${i+1}. ${r[0]} m ${alt&&fait(i)?'<span class="tag okt">✓ faite</span>':''} ${okb(ok)}</b><div class="cible400"><span>À faire en</span><b>${pv?fT(pv):'—'}</b></div>
        <label>Réalisé ${tstp(`${a1}.${i}.tr`,d,{min:10,max:300,start:pv?R(pv):60,chk:pv?near(pv,0.2):null,peu:1})}</label>${t!=null&&pv?`<span class="small ${ok?'ok':'ko'}">${t-pv>=0?'+':'−'}${R(Math.abs(t-pv))} s</span>`:''}
        ${alt?(fait(i)?`<button type="button" class="lnk small altann" data-tfoff="${a1}.${i}">annuler « faite »</button>`:'')+(fait(i)?'':`<button type="button" class="alt-sw t${COUL[nx]||'a'}" data-tourn="${nx}" data-tf="${a1}.${i}">✓ Faite · au tour de ${esc(ot.prenom)} ▶</button>`):''}</div>`}).join('')}</section>`}
   if(ty==='ra2'){const c=vma?R(dist(a2,vma*a1/100)/10)*10:null;

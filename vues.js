@@ -148,16 +148,20 @@ function itemsBloc(b,s,run,v){const [ty,a1,a2,a3]=b;const I=[];if(!v)return I;
   if(ty==='ser')[...new Map(a3.map(r=>[r[0]+'|'+pctRow(r),r])).values()].forEach(r=>{const p=pctRow(r);I.push({q:r[0]+' m',pct:R(p),mode:'dist',dist:r[0],res:fT(tSec(r[0],v*p/100))})});
   if(ty==='c500'&&s.eval){const t=tSec(500,v*P500);I.push({q:'500 m',pct:R(P500*100),mode:'dist',dist:500,res:fT(t),plus:`passage au 250 m en ${fT(t/2)}`})}
   return I}
+/* Seconde : la référence est la vitesse sur 3’ (pas la VMA) ; Terminale : la VMA du 36"/24". Repère de ressenti à côté du % (v6.20). */
+function ressenti(p,T){if(T)return p<85?'tu peux parler':p<100?'soutenu, phrases courtes':p===100?'tu ne parles plus':p<=115?'plus vite que ta VMA':'très vite, sur court';
+  return p<90?'tu peux parler':p<100?'un peu sous ton 3’':p===100?'tu ne parles plus, sans être à bloc':p<=112?'plus vite que ton 3’':'très vite, sur court'}
 function explBloc(b,s,run,d,v){const I=itemsBloc(b,s,run,v);if(!I.length)return '';
+  const T=s.id[0]==='t',REF=T?'ta VMA':'ta vitesse sur 3’',LAB=T?'Ta VMA':'Ta vitesse sur 3’',rs=it=>` <span class="exs">(${ressenti(it.pct,T)})</span>`;
   const vMes=vmaOf(run,s.id),mod=vjOf(d)!=null&&vMes!=null&&Math.abs(vjOf(d)-vMes)>0.05;
   const st=stp('vj',d,{step:VJ_PAS,min:VJ_MIN,max:VJ_MAX,start:vMes?R(vMes*2)/2:12,ph:vMes?fV(vMes):'',cls:'vjx'+(mod?' modin':'')});
   const note=mod?`<span class="exm">⚠ mesurée : ${fV(vMes)} <button type="button" class="lnk small" data-set="vj" data-v="">↺ la reprendre</button></span>`:'';
   const sp=it=>f1(v*it.pct/100),cl=it=>calcLink(it.mode==='dur'?{pct:it.pct,mode:'dur',sec:it.sec}:{pct:it.pct,mode:'dist',dist:it.dist});
   const fin=it=>it.mode==='dist'?`le courir en <b>${it.res}</b>`:`${it.verbe} <b>${it.res}</b>`;
-  if(I.length===1){const it=I[0];return `<div class="expl"><p>Tu cours <b>${it.q}</b> à <b>${it.pct} %</b> de ta VMA.</p>
-    <p class="exv">Ta VMA ${st} km/h${it.pct===100?'':` → <b>${sp(it)} km/h</b>`}${note}</p>
+  if(I.length===1){const it=I[0];return `<div class="expl"><p>Tu cours <b>${it.q}</b> à <b>${it.pct} %</b> de ${REF}${rs(it)}.</p>
+    <p class="exv">${LAB} ${st} km/h${it.pct===100?'':` → <b>${sp(it)} km/h</b>`}${note}</p>
     <p class="exr">Tu dois donc ${fin(it)}${it.plus?` <span class="muted">(${it.plus})</span>`:''}.${cl(it)}</p></div>`}
-  return `<div class="expl"><p class="exv">Ta VMA ${st} km/h${note}</p>${I.map(it=>`<p>• <b>${it.q}</b> à <b>${it.pct} %</b> = ${sp(it)} km/h → ${fin(it)}${it.plus?` <span class="muted">(${it.plus})</span>`:''}${cl(it)}</p>`).join('')}</div>`}
+  return `<div class="expl"><p class="exv">${LAB} ${st} km/h${note}</p>${I.map(it=>`<p>• <b>${it.q}</b> à <b>${it.pct} %</b>${rs(it)} = ${sp(it)} km/h → ${fin(it)}${it.plus?` <span class="muted">(${it.plus})</span>`:''}${cl(it)}</p>`).join('')}</div>`}
 const avecExpl=(h,b,s,run,d,v)=>{const e=explBloc(b,s,run,d,v);return e?h.replace('</h3>','</h3>'+e):h};
 
 /* ---------- carte « Mes objectifs du jour » ---------- */

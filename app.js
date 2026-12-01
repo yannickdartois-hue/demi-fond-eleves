@@ -182,8 +182,20 @@ function morceaux(txt){if(txt.length<=QR_MAX)return [txt];const tag=Math.random(
   for(let i=0;i<n;i++)out.push('DFEP|'+tag+'|'+(i+1)+'/'+n+'|'+txt.slice(i*t,(i+1)*t));return out}
 let RQ={h:null},QRS=null;
 function svgQR(t){try{return DFQR.svgQR(t)}catch(e){return '<p class="warn">Trop de données pour un QR : utilise l’envoi en ligne.</p>'}}
-function qrAnime(parts){if(RQ.h)clearInterval(RQ.h);RQ.h=null;let i=0;const z=$('#rqr');if(!z)return;z.innerHTML=svgQR(parts[0]);const n=$('#rqn');if(n)n.textContent=parts.length>1?'1 / '+parts.length+' · laisse le prof viser jusqu’au bip':'';
-  if(parts.length>1)RQ.h=setInterval(()=>{i=(i+1)%parts.length;const q=$('#rqr'),m=$('#rqn');if(!q){clearInterval(RQ.h);RQ.h=null;return}q.innerHTML=svgQR(parts[i]);if(m)m.textContent=(i+1)+' / '+parts.length+' · laisse le prof viser jusqu’au bip'},1100)}
+/* v6.22 : QR en plusieurs morceaux — 3 s par morceau (en extérieur, la tablette met du temps à faire le point),
+   gros repère « Partie 1 / 2 », et boutons ◀ ⏸ ▶ pour rester sur un morceau tant que le prof ne l'a pas lu. */
+const QR_PAS=3000;
+function qrAnime(parts){if(RQ.h)clearInterval(RQ.h);RQ.h=null;RQ.parts=parts;RQ.i=0;RQ.pause=false;
+  const z=$('#rqr');if(!z)return;const n=$('#rqn');
+  if(n&&parts.length>1)n.outerHTML=`<div id="rqn" class="rqn"><b id="rqi"></b><div class="row" style="justify-content:center;gap:8px">
+     <button class="btn" data-act="qrp" data-v="-1" aria-label="Morceau précédent">◀</button><button class="btn" data-act="qrp" data-v="0" id="rqpause">⏸ Pause</button>
+     <button class="btn" data-act="qrp" data-v="1" aria-label="Morceau suivant">▶</button></div>
+     <p class="small muted">Le prof doit lire <b>toutes les parties</b> : sa tablette affiche celles qui manquent.</p></div>`;
+  else if(n)n.textContent='';
+  qrMontre();if(parts.length>1)RQ.h=setInterval(()=>{if(!$('#rqr')){clearInterval(RQ.h);RQ.h=null;return}if(!RQ.pause){RQ.i=(RQ.i+1)%RQ.parts.length;qrMontre()}},QR_PAS)}
+function qrMontre(){const q=$('#rqr');if(!q||!RQ.parts)return;q.innerHTML=svgQR(RQ.parts[RQ.i]);const m=$('#rqi');if(m)m.textContent='Partie '+(RQ.i+1)+' / '+RQ.parts.length;
+  const pb=$('#rqpause');if(pb)pb.textContent=RQ.pause?'▶ Reprendre':'⏸ Pause'}
+function qrPas(v){if(!RQ.parts)return;if(v===0){RQ.pause=!RQ.pause}else{RQ.pause=true;RQ.i=(RQ.i+v+RQ.parts.length)%RQ.parts.length}qrMontre()}
 async function montrerQR(sids,k){
   /* un QR par binôme et par séance (les séances des deux élèves) ; si c'est trop long, un QR par élève */
   if(!QRS){QRS={sids,L:[]};for(const sid of sids){const F=fichiers([sid]);if(!F.length)continue;const o=F[0].o;
@@ -509,6 +521,7 @@ document.addEventListener('click',async e=>{
     case 'qr':if(!ds.force&&bilansManquants(V.sid).length)return demandeBilan('qr');QRS=null;return montrerQR([V.sid],0);
     case 'qrTout':QRS=null;return montrerQR(nonEnvoyees().map(s=>s.id),0);
     case 'qrnav':return montrerQR(QRS?QRS.sids:[V.sid],+v);
+    case 'qrp':return qrPas(+v);
     case 'qrfin':{const sids=QRS?QRS.sids:[V.sid];closeModal();if(!DEMO)marquerEnvoye(sids,'qr');return render()}
     case 'enligne':case 'enligneTout':{
       if(a==='enligne'&&!ds.force&&bilansManquants(V.sid).length)return demandeBilan('enligne');
@@ -614,7 +627,7 @@ function chOuvrir(){V.tab='chrono'}
 if(window.EPSCode)EPSCode.eleve({app:'dfe',classe:()=>G&&G.classe||'',seance:()=>G?String(V.sid||''):'',seances:()=>G?sessOf(G.cy).map(s=>s.id):[],nom:s=>(SBY[s]||{n:s}).n,
   ouvrir:s=>{if(!G)return;V.sid=s;V.tab='seance';V.ri=0;V.cur=0;V.ph='piste';V.presOpen=false;G.jours=G.jours||{};G.jours[today()]=s;save();render()},
   cleObligatoire:true,qrApp:'DFE',scanner:v=>scannerQR(async o=>{await v(o);return recevoirClasse(o)},'QR du jour','Scanne le QR affiché par le professeur : la séance s’ouvre.','Ce QR n’est pas un QR de cette appli. Demande le QR du jour à ton professeur.'),
-  actif:()=>!!G&&['seance','moi','chrono'].includes(V.tab),libreSel:'[data-tab],[data-ph],[data-ri],[data-sess],[data-cur],[data-calc]',libre:['calc','closem','qrnav'],demo:()=>DEMO});
+  actif:()=>!!G&&['seance','moi','chrono'].includes(V.tab),libreSel:'[data-tab],[data-ph],[data-ri],[data-sess],[data-cur],[data-calc]',libre:['calc','closem','qrnav','qrp'],demo:()=>DEMO});
 
 /* ---------- minuteur d'échauffement (réglable, bip à la fin) ---------- */
 let WT=null;

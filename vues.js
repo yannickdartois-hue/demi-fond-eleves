@@ -152,18 +152,18 @@ function itemsBloc(b,s,run,v){const [ty,a1,a2,a3]=b;const I=[];if(!v)return I;
 function ressenti(p,T){if(T)return p<85?'tu peux parler':p<100?'soutenu, phrases courtes':p===100?'tu ne parles plus':p<=115?'plus vite que ta VMA':'très vite, sur court';
   return p<90?'tu peux parler':p<100?'un peu sous ton 3’':p===100?'tu ne parles plus, sans être à bloc':p<=112?'plus vite que ton 3’':'très vite, sur court'}
 function explBloc(b,s,run,d,v){
-  const T=s.id[0]==='t',REF=T?'ta VMA':'ta vitesse sur 3’',LAB=T?'Ta VMA':'Ta vitesse sur 3’',rs=it=>` <span class="exs">(${ressenti(it.pct,T)})</span>`;
+  const T=s.id[0]==='t',M=isM(run),REF=M?'ta vitesse de marche':T?'ta VMA':'ta vitesse sur 3’',LAB=M?'Ta vitesse de marche':T?'Ta VMA':'Ta vitesse sur 3’',VB=M?'marches':'cours',rs=it=>M?'':` <span class="exs">(${ressenti(it.pct,T)})</span>`;
   /* v6.21 : pas de référence dans le carnet → au lieu de « ? », on dit ce qui manque et on laisse la régler ici */
-  if(!v){if(!itemsBloc(b,s,run,12).length||isM(run))return '';
-    return `<div class="expl manque"><p>⚠ Il manque ${REF} : ${T?'pas de test 36"/24" noté':'pas de 3’ ni de test 36"/24" noté'} dans ton carnet. Demande-la à ton prof, puis règle-la ici :</p>
+  if(!v){if(!itemsBloc(b,s,run,12).length)return '';
+    return `<div class="expl manque"><p>⚠ Il manque ${REF} : ${M?'pas de vitesse de marche notée':T?'pas de test 36"/24" noté':'pas de 3’ ni de test 36"/24" noté'} dans ton carnet. Demande-la à ton prof, puis règle-la ici :</p>
     <p class="exv">${LAB} ${stp('vj',d,{step:VJ_PAS,min:VJ_MIN,max:VJ_MAX,start:12,ph:'',cls:'vjx'})} km/h</p></div>`}
   const I=itemsBloc(b,s,run,v);if(!I.length)return '';
   const vMes=vmaOf(run,s.id),mod=vjOf(d)!=null&&vMes!=null&&Math.abs(vjOf(d)-vMes)>0.05;
   const st=stp('vj',d,{step:VJ_PAS,min:VJ_MIN,max:VJ_MAX,start:vMes?R(vMes*2)/2:12,ph:vMes?fV(vMes):'',cls:'vjx'+(mod?' modin':'')});
   const note=mod?`<span class="exm">⚠ mesurée : ${fV(vMes)} <button type="button" class="lnk small" data-set="vj" data-v="">↺ la reprendre</button></span>`:'';
   const sp=it=>f1(v*it.pct/100),cl=it=>calcLink(it.mode==='dur'?{pct:it.pct,mode:'dur',sec:it.sec}:{pct:it.pct,mode:'dist',dist:it.dist});
-  const fin=it=>it.mode==='dist'?`le courir en <b>${it.res}</b>`:`${it.verbe} <b>${it.res}</b>`;
-  if(I.length===1){const it=I[0];return `<div class="expl"><p>Tu cours <b>${it.q}</b> à <b>${it.pct} %</b> de ${REF}${rs(it)}.</p>
+  const fin=it=>it.mode==='dist'?`le ${M?'marcher':'courir'} en <b>${it.res}</b>`:`${it.verbe} <b>${it.res}</b>`;
+  if(I.length===1){const it=I[0];return `<div class="expl"><p>Tu ${VB} <b>${it.q}</b> à <b>${it.pct} %</b> de ${REF}${rs(it)}.</p>
     <p class="exv">${LAB} ${st} km/h${it.pct===100?'':` → <b>${sp(it)} km/h</b>`}${note}</p>
     <p class="exr">Tu dois donc ${fin(it)}${it.plus?` <span class="muted">(${it.plus})</span>`:''}.${cl(it)}</p></div>`}
   return `<div class="expl"><p class="exv">${LAB} ${st} km/h${note}</p>${I.map(it=>`<p>• <b>${it.q}</b> à <b>${it.pct} %</b>${rs(it)} = ${sp(it)} km/h → ${fin(it)}${it.plus?` <span class="muted">(${it.plus})</span>`:''}${cl(it)}</p>`).join('')}</div>`}
@@ -223,7 +223,7 @@ const COUL=['a','b','c'];
 const NP_CAUSES={blesse:'blessé(e), malade ou douleur',temps:'pas eu le temps',meteo:'pluie, météo',autre:'autre raison'};
 const NP_TXT=c=>c&&c.startsWith('autre:')?c.slice(6):(NP_CAUSES[c]||{malade:'blessé(e), malade ou douleur',materiel:'piste ou matériel indisponible',prof:'consigne du prof'}[c]||c);
 function roleLine(w,b,ri){const n=b.runners.map(r=>r.prenom),moi=n[ri]||'',autre=n[(ri+1)%n.length]||'ton binôme';
-  if(w==='C')return `<p class="roleline">${esc(autre)} regarde ${esc(moi)} courir et note pour ${['F'].includes((b.runners[ri]||{}).sexe)?'elle':'lui'} : ${esc(moi)} n’écrit rien pendant sa course.</p>`;
+  if(w==='C')return `<p class="roleline">${esc(autre)} regarde ${esc(moi)} ${isM(b.runners[ri])?'marcher':'courir'} et note pour ${['F'].includes((b.runners[ri]||{}).sexe)?'elle':'lui'} : ${esc(moi)} n’écrit rien pendant ${isM(b.runners[ri])?'sa marche':'sa course'}.</p>`;
   if(w==='CR')return `<p class="roleline">${esc(autre)} compte pendant la course, ${esc(moi)} complète juste après.</p>`;
   return ''}
 /* v6.7 : icônes du chrono flottant (SVG : même rendu sur Android, iPad et PC, pas d'emoji) */
@@ -240,7 +240,7 @@ function decorate(html,B,s,d,b,ri,ens){
   let top='';
   if(ens)top=`<p class="modeline"><span class="tag mode">👥 Ensemble</span> Vous courez en même temps : chacun a sa colonne.</p>`;
   else if(n>1){const nx=(ri+1)%n,me=b.runners[ri],ot=b.runners[nx];
-    top=`<div class="tour mini t${COUL[ri]||'a'}"><span>🏃 <b>${esc(me.prenom)}</b> court · ${esc(ot.prenom)} ${w==='C'?'note':'compte'}</span><button type="button" class="tour-sw" data-tourn="${nx}">Au tour de ${esc(ot.prenom)} ▶</button></div>`}
+    top=`<div class="tour mini t${COUL[ri]||'a'}"><span>${isM(me)?'🚶':'🏃'} <b>${esc(me.prenom)}</b> ${isM(me)?'marche':'court'} · ${esc(ot.prenom)} ${w==='C'?'note':'compte'}</span><button type="button" class="tour-sw" data-tourn="${nx}">Au tour de ${esc(ot.prenom)} ▶</button></div>`}
   const i=html.indexOf('</h3>');if(i<0)return html;
   const cause=np&&d.npc&&d.npc[npKey(B)];
   html=html.slice(0,i+5)+top+(np?`<p class="npline">⏭ Marqué <b>non réalisé</b>${cause?' · cause : <b>'+esc(NP_TXT(cause))+'</b>':''}. Rien à remplir.</p>`:'')+html.slice(i+5);
@@ -262,7 +262,7 @@ function sessView(){
   const qrBtn='<button class="btn pri big full" data-act="finseance">Envoyer la séance au prof</button>';
   const phases=`<div class="seg big phase"><button class="chip ${ph==='piste'?'on':''}" data-ph="piste">Sur la piste</button><button class="chip ${ph==='fin'?'on':''}" data-ph="fin">Fin de séance · 5 min</button></div>`;
   if(d.st==='abs')return head+`<section class="card"><h3>${esc(run.prenom)} est absent(e) à cette séance</h3><p class="muted">Rien à remplir. La séance ne compte pas dans ses projets tenus. Le QR de fin de séance le signale au prof.</p></section>`+qrBtn;
-  if(d.st==='bl')return head+`<section class="card"><h3>${esc(run.prenom)} ne court pas aujourd’hui</h3>${AVT('blesse','Tu ne cours pas, mais tu restes coach de ton binôme.')}<p class="muted">Blessé ou dispensé : la séance ne compte pas dans mes projets tenus.</p>
+  if(d.st==='bl')return head+`<section class="card"><h3>${esc(run.prenom)} ne ${isM(run)?'marche':'court'} pas aujourd’hui</h3>${AVT('blesse',isM(run)?'Tu ne marches pas, mais tu restes coach de ton binôme.':'Tu ne cours pas, mais tu restes coach de ton binôme.')}<p class="muted">Blessé ou dispensé : la séance ne compte pas dans mes projets tenus.</p>
    <label>Ce qui m’empêche de courir ${txt('mot',d)}</label><p class="small"><b>Aujourd’hui, tu restes coach.</b> En fin de séance, ouvre la séance de ton binôme (son prénom en haut) et remplis la carte « Tu es le coach de… ».</p></section>`+qrBtn;
   const blocs=s.blocks.map(bk).filter(B=>phaseOf(B)===ph);
   /* S3, T3, T4 : la carte des objectifs reste ouverte EN HAUT de la séance. */

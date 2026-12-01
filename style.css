@@ -626,3 +626,4 @@ button.lien{display:block;margin:10px 0 4px;min-height:44px;padding:0 4px;border
 .expl .exm{flex-basis:100%;font-size:14px;color:#b45309}.expl .exm .lnk{font-weight:700}
 .expl .exs{color:var(--muted);font-size:14px}
 .expl.manque{border-left-color:#b45309;background:#fffaeb}
+.rqn{text-align:center}.rqn>b{display:block;font:800 26px Archivo,system-ui,sans-serif;margin:4px 0 8px}

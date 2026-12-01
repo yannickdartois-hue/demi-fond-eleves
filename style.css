@@ -623,3 +623,4 @@ button.lien{display:block;margin:10px 0 4px;min-height:44px;padding:0 4px;border
 .expl p{margin:2px 0}.expl .exv{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
 .expl .stp{margin:0}.expl .stp .in{width:64px;max-width:64px;padding:4px 2px;font-weight:700}.expl .sb{min-width:40px;min-height:40px}
 .expl .stp .in::placeholder{color:var(--fg);opacity:1}
+.expl .exm{flex-basis:100%;font-size:14px;color:#b45309}.expl .exm .lnk{font-weight:700}

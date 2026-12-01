@@ -151,12 +151,13 @@ function itemsBloc(b,s,run,v){const [ty,a1,a2,a3]=b;const I=[];if(!v)return I;
 function explBloc(b,s,run,d,v){const I=itemsBloc(b,s,run,v);if(!I.length)return '';
   const vMes=vmaOf(run,s.id),mod=vjOf(d)!=null&&vMes!=null&&Math.abs(vjOf(d)-vMes)>0.05;
   const st=stp('vj',d,{step:VJ_PAS,min:VJ_MIN,max:VJ_MAX,start:vMes?R(vMes*2)/2:12,ph:vMes?fV(vMes):'',cls:'vjx'+(mod?' modin':'')});
+  const note=mod?`<span class="exm">⚠ mesurée : ${fV(vMes)} <button type="button" class="lnk small" data-set="vj" data-v="">↺ la reprendre</button></span>`:'';
   const sp=it=>f1(v*it.pct/100),cl=it=>calcLink(it.mode==='dur'?{pct:it.pct,mode:'dur',sec:it.sec}:{pct:it.pct,mode:'dist',dist:it.dist});
   const fin=it=>it.mode==='dist'?`le courir en <b>${it.res}</b>`:`${it.verbe} <b>${it.res}</b>`;
   if(I.length===1){const it=I[0];return `<div class="expl"><p>Tu cours <b>${it.q}</b> à <b>${it.pct} %</b> de ta VMA.</p>
-    <p class="exv">Ta VMA ${st} km/h${it.pct===100?'':` → <b>${sp(it)} km/h</b>`}</p>
+    <p class="exv">Ta VMA ${st} km/h${it.pct===100?'':` → <b>${sp(it)} km/h</b>`}${note}</p>
     <p class="exr">Tu dois donc ${fin(it)}${it.plus?` <span class="muted">(${it.plus})</span>`:''}.${cl(it)}</p></div>`}
-  return `<div class="expl"><p class="exv">Ta VMA ${st} km/h</p>${I.map(it=>`<p>• <b>${it.q}</b> à <b>${it.pct} %</b> = ${sp(it)} km/h → ${fin(it)}${it.plus?` <span class="muted">(${it.plus})</span>`:''}${cl(it)}</p>`).join('')}</div>`}
+  return `<div class="expl"><p class="exv">Ta VMA ${st} km/h${note}</p>${I.map(it=>`<p>• <b>${it.q}</b> à <b>${it.pct} %</b> = ${sp(it)} km/h → ${fin(it)}${it.plus?` <span class="muted">(${it.plus})</span>`:''}${cl(it)}</p>`).join('')}</div>`}
 const avecExpl=(h,b,s,run,d,v)=>{const e=explBloc(b,s,run,d,v);return e?h.replace('</h3>','</h3>'+e):h};
 
 /* ---------- carte « Mes objectifs du jour » ---------- */

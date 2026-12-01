@@ -111,13 +111,16 @@ async function demandeDeblocage(id){const g=ROOT.groupes[id];
       <div class="row wrap" style="justify-content:space-between"><button class="btn" data-act="closem">Fermer</button><button class="btn pri" data-act="choisir" data-v="${id}">J’ai mon code</button></div>`);
     return qrAnime([t1])}
   const txt=await DFQR.encoder({a:'DFE',v:1,t:'K',c:g.classe,n:g.noms||[],i:id,p:g.pk});
-  modal(`<h2>Code oublié · ${(g.noms||[]).map(esc).join(' · ')}</h2><p class="muted small">1. Montre ce QR au professeur (outil prof → Recevoir → Scanner). 2. Il affiche un QR de déverrouillage : scanne-le, puis choisissez un nouveau code.</p>
+  modal(`<h2>Code oublié · ${(g.noms||[]).map(esc).join(' · ')}</h2><p class="muted small">1. Montre ce QR au professeur. 2. Scanne le QR qui s’affiche sur sa tablette : ton carnet s’ouvre avec un nouveau code. (Ce carnet n’a pas été rouvert avec son code depuis la mise à jour : la prochaine fois, ce sera un seul scan.)</p>
     <div class="qr" id="rqr"></div><div class="row wrap" style="justify-content:space-between"><button class="btn" data-act="closem">Annuler</button><button class="btn pri" data-act="deblscan" data-v="${id}">Scanner la réponse du prof</button></div>`);
   qrAnime([txt]);
 }
 function recevoirDeblocage(id,o){
   if(o.t!=='U'||o.i!==id)throw new Error('Ce n’est pas le QR de déverrouillage de ce carnet.');
   setTimeout(async()=>{try{const g=ROOT.groupes[id];const dk=await importerCle(deb64(o.k));const c=await lireCarnet(g,dk);
+    /* v6.23 : le prof a choisi le nouveau code → le carnet s'ouvre tout de suite */
+    if(/^\d{4}$/.test(o.nc||'')){await poserCode(g,o.nc,dk);CLEF=dk;ACTIF=id;attacher(c);await enregistrer();render();
+      return modal(`<h2>Carnet rouvert ✓</h2><p>Votre nouveau code :</p><p style="font:900 56px/1.1 ui-monospace,monospace;letter-spacing:.2em;text-align:center;margin:8px 0">${o.nc}</p><p class="small">✎ Notez-le au dos du carnet. La prochaine fois, « Code oublié » se règlera en un seul scan.</p><button class="btn pri" data-act="closem">OK</button>`)}
     demanderCode('Nouveau code · '+(g.noms||[]).join(' · '),'Carnet déverrouillé. Choisissez un nouveau code secret de 4 chiffres.',async code=>{await poserCode(g,code,dk);CLEF=dk;ACTIF=id;attacher(c);await enregistrer()},true)}
     catch(e){toast('Déverrouillage impossible : '+(e.message||e))}},500);
   return 'Carnet déverrouillé.';

@@ -355,6 +355,7 @@ header button.bseance .pt{position:absolute;right:-4px;top:-4px;width:14px;heigh
 .wcard.on{border-color:#16a34a;background:#f0fdf4}
 .wcard.on b::before{content:'✓ ';color:#16a34a}
 .wimg{width:100%;aspect-ratio:3/2;object-fit:contain;background:#fff;border-radius:8px}
+.fiche-ech{text-decoration:none;font-size:16px;margin:2px 0 6px} /* v6.26 : fiche PDF de l'échauffement */
 .wimg-acc{max-width:320px;aspect-ratio:auto;display:block;margin:4px 0 8px} /* v6.25 : image de l'accélération progressive (partie 6) */
 
 /* Logo de l’en-tête = icône de l’écran d’accueil (même image que l’appli installée) */

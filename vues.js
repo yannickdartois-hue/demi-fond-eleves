@@ -462,7 +462,7 @@ function blockView(b,s,run,d,vma){
     ${part('P3','Étirements actifs-dynamiques',3,nE===4,`<p class="muted small">Chaque côté : ① j’allonge et je contracte sans bouger 4 s · ② je freine en contractant 4 s · je relâche · ③ 8 s de mouvement.</p>${seul?chips(WARM_EX[2]):`<div class="wgrid">${ETIR.map(e=>carte(e[0],e[2],e[1],['① '+e[3],'② '+e[4],'③ '+e[5]])).join('')}</div>`}`,'Mollets, ischio-jambiers, quadriceps, fléchisseurs de hanche')}
     ${part('P4','Renforcement',2,nR>=3,`<p class="small">${nR} / 3 au choix</p>${chips(WARM_EX[3])}`,'3 exercices au choix')}
     ${part('P5','Gammes',3,nG>=4,`<p class="small">${nG} / 4 au choix · 20 à 30 m, retour en trottinant</p>${seul?chips(WARM_EX[4]):`<div class="wgrid g">${GAMMES.map(g=>carte(g[0],g[2],g[1],[g[3],'✓ '+g[4]])).join('')}</div>`}`,'4 gammes au choix, 20 à 30 m')}
-    ${part('P6','Fin, obligatoire',2,nF===WARM_EX[5].length,chips(WARM_EX[5]),'3 accélérations progressives, puis 1 passage à l’allure du jour')}
+    ${part('P6','Fin, obligatoire',2,nF===WARM_EX[5].length,`<img src="img/echauffement/gamme-acceleration.jpg" alt="Accélération progressive sur 60 à 80 m" class="wimg wimg-acc">${chips(WARM_EX[5])}`,'3 accélérations progressives, puis 1 passage à l’allure du jour')}
     <label class="small">Autre chose ${txt('wx',d)}</label>
     ${ty==='warmT'?`<label>Ma récup entre C1 et C2 ${txt('rc',d,'ex. 2 min marche, étirements doux, 2 min trot, je bois un peu')}</label><label>Ma récup entre C2 et C3 ${txt('rc2',d)}</label>`:''}</section>`}
   if(ty==='t3m'){const c=d.t3m||{};const dd=c3dist(c);

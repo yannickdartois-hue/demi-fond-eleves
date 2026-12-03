@@ -306,8 +306,14 @@ const phaseOf=B=>FIN.includes(B[0])?'fin':'piste';
 function stepList(s,ph){ph=ph||(V.ph==='fin'?'fin':'piste');const L=s.blocks.map(bk).filter(B=>!RESULT.includes(B[0])&&phaseOf(B)===ph);return ph==='fin'?L.concat([['bilan']]):L}
 const oneMode=()=>DB.opts.one!=null?DB.opts.one:window.innerWidth<600;
 function stepsBar(s,d){const L=stepList(s);const n=L.filter(B=>stepDone(B,d)).length;const one=oneMode();if(V.cur==null||V.cur>=L.length)V.cur=0;
-  return `<nav class="steps" aria-label="Étapes de la séance"><div class="sbar">${L.map((B,i)=>one?`<button class="${stepDone(B,d)?'ok':''} ${V.cur===i?'cur':''}" data-cur="${i}" aria-label="Étape ${i+1}">${i+1}</button>`:`<a href="#st-${i}" class="${stepDone(B,d)?'ok':''}" aria-label="Étape ${i+1}"><span>${i+1}</span></a>`).join('')}</div>
-   <p><b>${n} / ${L.length}</b> étapes remplies${n===L.length&&L.length?(V.ph==='fin'?' : envoie la séance au prof':' : à la fin, passe au bilan'):''} <button class="lnk small" data-act="onetog">${one?'Tout afficher':'Une étape à la fois'}</button></p></nav>`}
+  /* charte (03/12/2026) : barre compacte, une rangée de 36 px : fait = vert ✓, en cours = bleu nuit + titre, à faire = blanc */
+  const cur=one?V.cur:L.findIndex(B=>!stepDone(B,d));
+  const it=(B,i)=>{const ok=stepDone(B,d),c=i===cur,cl='sb2-c'+(ok?' ok':'')+(c?' cur':''),lab='Étape '+(i+1)+(ok?' (remplie)':'');
+    const h=c?`<span class="sb2-n">${ok?'✓':i+1}</span><span class="sb2-t" data-sbt="${i}">Étape ${i+1}</span>`:(ok?'✓':String(i+1));
+    return one?`<button type="button" class="${cl}" data-cur="${i}" aria-label="${lab}">${h}</button>`:`<a href="#st-${i}" class="${cl}" aria-label="${lab}">${h}</a>`};
+  return `<nav class="steps sb2" aria-label="Étapes de la séance : ${n} sur ${L.length} remplies"><div class="sbar2">${L.map(it).join('')}<button type="button" class="sb2-mode" data-act="onetog" aria-label="${one?'Tout afficher':'Une étape à la fois'}">${one?'Tout':'1 à 1'}</button></div>${n===L.length&&L.length?`<p class="sb2-fin">✓ ${V.ph==='fin'?'Toutes les étapes sont remplies : envoie la séance au prof':'Toutes les étapes sont remplies : passe au bilan'}</p>`:''}</nav>`}
+/* titre de l'étape en cours dans la barre, lu dans la carte de l'étape (après l'affichage) */
+function sbarTitres(){document.querySelectorAll('[data-sbt]').forEach(x=>{const st=document.getElementById('st-'+x.dataset.sbt);if(!st)return;const h=st.querySelector('h3')||st.querySelector('.pliet');if(!h)return;const c=h.cloneNode(true);c.querySelectorAll('.stepn,.who,.stepok').forEach(z=>z.remove());const t=c.textContent.replace(/\s+/g,' ').trim();if(t)x.textContent=t})}
 /* v4.3 : plot d'arrêt du 1'30 choisi par numéro (1 plot = 10 m) ; la valeur gardée reste en mètres */
 function plotsM(path,val){const v=num(val);const L=['<option value=""'+(v==null?' selected':'')+'>plot ?</option>'];for(let k=0;k<=19;k++)L.push(`<option value="${k*10}"${v!=null&&Math.abs(v-k*10)<1?' selected':''}>plot ${k} (${k*10} m)</option>`);
   return `<select class="in plotsel" data-p="${path}" data-rr="1" aria-label="Plot au sifflet">${L.join('')}</select>`}

@@ -185,20 +185,18 @@ function morceaux(txt){if(txt.length<=QR_MAX)return [txt];const tag=Math.random(
   for(let i=0;i<n;i++)out.push('DFEP|'+tag+'|'+(i+1)+'/'+n+'|'+txt.slice(i*t,(i+1)*t));return out}
 let RQ={h:null},QRS=null;
 function svgQR(t){try{return DFQR.svgQR(t)}catch(e){return '<p class="warn">Trop de données pour un QR : utilise l’envoi en ligne.</p>'}}
-/* v6.22 : QR en plusieurs morceaux — 3 s par morceau (en extérieur, la tablette met du temps à faire le point),
-   gros repère « Partie 1 / 2 », et boutons ◀ ⏸ ▶ pour rester sur un morceau tant que le prof ne l'a pas lu. */
-const QR_PAS=3000;
-function qrAnime(parts){if(RQ.h)clearInterval(RQ.h);RQ.h=null;RQ.parts=parts;RQ.i=0;RQ.pause=false;
+/* déc. 2026 : plus de défilement automatique — c'est l'élève qui passe à la partie suivante quand la tablette du prof a bipé
+   (en plein soleil, la tablette met du temps à viser : la partie reste affichée tant qu'il faut). */
+function qrAnime(parts){if(RQ.h)clearInterval(RQ.h);RQ.h=null;RQ.parts=parts;RQ.i=0;
   const z=$('#rqr');if(!z)return;const n=$('#rqn');
-  if(n&&parts.length>1)n.outerHTML=`<div id="rqn" class="rqn"><b id="rqi"></b><div class="row" style="justify-content:center;gap:8px">
-     <button class="btn" data-act="qrp" data-v="-1" aria-label="Morceau précédent">◀</button><button class="btn" data-act="qrp" data-v="0" id="rqpause">⏸ Pause</button>
-     <button class="btn" data-act="qrp" data-v="1" aria-label="Morceau suivant">▶</button></div>
-     <p class="small muted">Le prof doit lire <b>toutes les parties</b> : sa tablette affiche celles qui manquent.</p></div>`;
+  if(n&&parts.length>1)n.outerHTML=`<div id="rqn" class="rqn"><b id="rqi"></b><p class="small" id="rqt" style="margin:2px 0 8px"></p><div class="row" style="justify-content:center;gap:8px">
+     <button class="btn" data-act="qrp" data-v="-1" id="rqprec">◀ Précédent</button><button class="btn pri" data-act="qrp" data-v="1" id="rqsuiv" style="font-weight:800">Suivant ▶</button></div></div>`;
   else if(n)n.textContent='';
-  qrMontre();if(parts.length>1)RQ.h=setInterval(()=>{if(!$('#rqr')){clearInterval(RQ.h);RQ.h=null;return}if(!RQ.pause){RQ.i=(RQ.i+1)%RQ.parts.length;qrMontre()}},QR_PAS)}
-function qrMontre(){const q=$('#rqr');if(!q||!RQ.parts)return;q.innerHTML=svgQR(RQ.parts[RQ.i]);const m=$('#rqi');if(m)m.textContent='Partie '+(RQ.i+1)+' / '+RQ.parts.length;
-  const pb=$('#rqpause');if(pb)pb.textContent=RQ.pause?'▶ Reprendre':'⏸ Pause'}
-function qrPas(v){if(!RQ.parts)return;if(v===0){RQ.pause=!RQ.pause}else{RQ.pause=true;RQ.i=(RQ.i+v+RQ.parts.length)%RQ.parts.length}qrMontre()}
+  qrMontre()}
+function qrMontre(){const q=$('#rqr');if(!q||!RQ.parts)return;const N=RQ.parts.length,i=RQ.i;q.innerHTML=svgQR(RQ.parts[i]);const m=$('#rqi');if(m)m.textContent='QR '+(i+1)+' sur '+N;
+  const t=$('#rqt');if(t)t.textContent=i<N-1?'Quand la tablette du prof a bipé, touche « Suivant ».':'Le dernier : attends le grand signal de la tablette.';
+  const a=$('#rqprec'),b=$('#rqsuiv');if(a)a.disabled=i===0;if(b)b.disabled=i===N-1}
+function qrPas(v){if(!RQ.parts)return;RQ.i=Math.max(0,Math.min(RQ.parts.length-1,RQ.i+v));qrMontre()}
 async function montrerQR(sids,k){
   /* un QR par binôme et par séance (les séances des deux élèves) ; si c'est trop long, un QR par élève */
   if(!QRS){QRS={sids,L:[]};for(const sid of sids){const F=fichiers([sid]);if(!F.length)continue;const o=F[0].o;

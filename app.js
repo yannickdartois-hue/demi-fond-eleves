@@ -318,7 +318,7 @@ function render(){
   bs.className='bseance '+(st0||'');EPSSeances.bouton(bs,{cle:'demi-fond-eleves:seance',rang:L.findIndex(s=>s.id===V.sid),total:L.length,texte:`${SBY[V.sid].n} <span aria-hidden="true">▾</span>`});
   if(ne0.length)bs.insertAdjacentHTML('beforeend','<i class="pt" aria-label="séance à envoyer"></i>');bs.setAttribute('aria-label','Séance '+SBY[V.sid].n+' sur '+L.length+' : changer de séance');
   const ne=nonEnvoyees();
-  const O=[['seance','Séance'],['moi','Moi'],['chrono','Chrono'],['envoi','Envoyer'],['groupe','Groupe']];
+  const O=[['seance','Séance'],['moi','Moi'],['chrono','Chrono'],['groupe','Groupe'],['envoi','Envoyer']];
   if(V.tab!=='chrono'&&CH.run)chStop();
   $('#onglets').innerHTML=O.map(o=>`<button data-tab="${o[0]}" class="${V.tab===o[0]?'ici':''}${o[0]==='envoi'&&ne.length?' alerte':''}">${TI[o[0]]}<b>${o[1]}</b></button>`).join('');
   $('#onglets').hidden=!b.runners.length;

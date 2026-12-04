@@ -327,6 +327,9 @@ function render(){
   document.documentElement.style.setProperty('--hh',$('header').offsetHeight+'px');
   try{sbarTitres()}catch(e){}
 }
+/* Plusieurs groupes sur le même appareil : une couleur différente par groupe (toujours la même pour un groupe donné) */
+const COUL_G=["#b91c1c", "#1d4ed8", "#6d28d9"];
+function coulG(id){const i=Object.keys(ROOT.groupes).sort().indexOf(id);return COUL_G[(i<0?0:i)%COUL_G.length]}
 function vChoix(){
   const Gs=Object.entries(ROOT.groupes).sort((a,b)=>(a[1].classe||'').localeCompare(b[1].classe||'','fr')||(b[1].vu||0)-(a[1].vu||0));
   const parC0={};Gs.forEach(([id,g])=>(parC0[g.classe||'Sans classe']=parC0[g.classe||'Sans classe']||[]).push([id,g]));
@@ -337,7 +340,7 @@ function vChoix(){
   const C=Object.keys(ROOT.classes).sort();
   /* v6.29 : accueil allégé — le groupe en premier, en grand et en couleur ; le reste en petit (le QR du jour se scanne dans la séance) */
   const groupes=Gs.length?Object.entries(parC).map(([c,L])=>`<p class="etq">${esc(c)}${L[0][1].cy?` <span class="cls ${L[0][1].cy==='T'?'t':'s'}">${CYC[L[0][1].cy].label}</span>`:''}</p><div class="acc-grp">${L.map(([id,g])=>{const ne=g.nonEnv&&g.nonEnv.length;
-    return `<button class="acc-g ${g.cy==='T'?'cyT':''}" data-act="choisir" data-v="${id}"><span class="acc-cad" aria-hidden="true">🔒</span><span class="acc-noms">${g.noms&&g.noms.length?g.noms.map(esc).join(' · '):'Groupe à compléter'}</span>${ne?`<span class="acc-ne">⚠ ${g.nonEnv.join(', ')} non envoyée${g.nonEnv.length>1?'s':''}</span>`:''}</button>`}).join('')}</div>`).join(''):'';
+    return `<button class="acc-g" style="background:${coulG(id)}" data-act="choisir" data-v="${id}"><span class="acc-cad" aria-hidden="true">🔒</span><span class="acc-noms">${g.noms&&g.noms.length?g.noms.map(esc).join(' · '):'Groupe à compléter'}</span>${ne?`<span class="acc-ne">⚠ ${g.nonEnv.join(', ')} non envoyée${g.nonEnv.length>1?'s':''}</span>`:''}</button>`}).join('')}</div>`).join(''):'';
   return `<section class="intro"><h1>${Gs.length?'Ton groupe':'Commencer'}</h1></section>
   ${Gs.length?`${groupes}${autres.length?`<div class="seg acc-autres">${autres.map(c=>`<button class="chip" data-act="clsactive" data-v="${esc(c)}">${esc(c)} · ${parC0[c].length}</button>`).join('')}</div>`:''}
     <details class="card acc-nouveau"><summary>＋ Nouveau groupe</summary><button class="btn pri full" data-act="nouveauqr">📷 Scanner le QR de la classe</button></details>`

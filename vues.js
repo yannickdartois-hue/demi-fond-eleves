@@ -450,9 +450,10 @@ function blockView(b,s,run,d,vma){
     const nS=['sg1','sg2','sg3'].filter(has).length,nR=WARM_EX[3].filter(x=>has(x[0])).length,nG=GAMMES.filter(g=>has(g[0])).length,nE=ETIR.filter(e=>has(e[0])).length,nA=WARM_EX[1].filter(x=>has(x[0])).length,nF=WARM_EX[5].filter(x=>has(x[0])).length;
     const img=f=>`<img src="img/echauffement/${f}" alt="" class="wimg">`;
     const carte=(k,f,t,lignes)=>seul?'':`<button class="wcard ${has(k)?'on':''}" data-tog="wc" data-all="1" data-v="${k}">${img(f)}<b>${esc(t)}</b>${lignes.map(l=>`<span>${esc(l)}</span>`).join('')}</button>`;
-    const part=(k,titre,min,fait,detail,note)=>{const ok=has(k)||fait;return `<div class="wpart${ok?' on':''}"><button type="button" class="wpart-bt" data-tog="wc" data-all="1" data-v="${k}" aria-pressed="${has(k)}"><span class="wpart-c">${ok?'✓':''}</span><span><b>${titre}</b> <span class="muted">· ${min} min</span>${note?`<br><span class="small muted">${note}</span>`:''}</span></button>
+    const prem=['s1','t1'].includes(s.id);const part=(k,titre,min,fait,detail,note)=>{const ok=has(k)||fait;return `<div class="wpart${ok?' on':''}"><button type="button" class="wpart-bt" data-tog="wc" data-all="1" data-v="${k}" aria-pressed="${has(k)}"><span class="wpart-c">${ok?'✓':''}</span><span><b>${titre}</b> <span class="muted">· ${min} min</span>${note&&prem?`<br><span class="small muted">${note}</span>`:''}</span></button>
       <button type="button" class="wpart-min" data-wtim="${min*60}" aria-label="Minuteur ${min} min">⏱ ${min}′</button>
-      <details class="wdet"><summary>Voir le détail</summary>${detail}</details></div>`};
+      <details class="wdet"><summary>Voir le détail</summary>${note&&!prem?`<p class="small"><b>${note}</b></p>`:''}${detail}</details></div>`};
+    /* v6.31 : la description de chaque partie n'est affichée qu'à la 1re séance ; ensuite elle est dans « Voir le détail » */
     const noms=RS.map(r=>esc(r.prenom)).join(' et ');
     /* footing en tours de piste (200 m) + quart de tour : « 4 tours et demi » = 900 m */
     const foot=RS.map((r,i)=>{const m=num(dA[i].wfoot);const t=m==null?null:m/200;const ent=t==null?null:Math.floor(t+1e-6),q=t==null?null:Math.round((t-ent)*4)/4;
@@ -460,17 +461,16 @@ function blockView(b,s,run,d,vma){
       return `<div class="wfoot-l"><b>${esc(r.prenom)}</b><span class="stp"><button type="button" class="sb" data-wft="${i}" data-dl="-1" aria-label="un tour de moins">−</button><span class="in wft-n">${ent==null?'–':ent}</span><button type="button" class="sb" data-wft="${i}" data-dl="1" aria-label="un tour de plus">+</button></span><span class="small">tour${ent>1?'s':''} et</span>
       <span class="seg wfq">${qs.map(([v,l])=>`<button type="button" class="chip sm ${q===v&&m!=null?'on':''}" data-wfq="${i}" data-v="${v}">${l}</button>`).join('')}</span><span class="small muted">${m==null?'':'= '+m+' m'}</span></div>`}).join('');
     return `<section class="card"><h3>1 · Notre échauffement ${who('R')}</h3>
-    <p><a class="btn fiche-ech" href="fiche-echauffement-demi-fond.pdf" target="_blank" rel="noopener">📄 Fiche échauffement illustrée (PDF)</a></p>
-    <p class="muted small">${seul?'Seul, sans aide : coche chaque partie faite.':`Commun à ${noms} : une coche vaut pour ${RS.length>2?'tous':'les deux'}. Environ 15 min. Touche une partie quand elle est faite.`}</p>
+    <p class="small"><a class="lnk small" href="fiche-echauffement-demi-fond.pdf" target="_blank" rel="noopener">📄 Fiche illustrée (PDF)</a>${seul?'':` · <span class="muted">une coche vaut pour ${RS.length>2?'tous':'les deux'}</span>`}</p>
     <div class="wtimer" id="wtimer" hidden><span class="wtimer-t" id="wtt">0:00</span><button type="button" class="chip sm" data-wta="go" id="wtgo">Démarrer</button><button type="button" class="chip sm" data-wta="m">−30 s</button><button type="button" class="chip sm" data-wta="p">+30 s</button><button type="button" class="chip sm" data-wta="x" aria-label="Fermer le minuteur">✕</button></div>
     ${part('P1','Cardio',5,nS===3,`<p class="small">${nS} / 3 signes : je passe à la suite quand les 3 sont là</p>${chips(WARM_EX[0])}`,'Footing de plus en plus vite, puis talons-fesses, montées de genoux, pas chassés')}
-    <div class="wfoot"><span class="small"><b>Footing : combien de tours ?</b> Chacun le sien (tour de 200 m, puis le quart de tour en plus)</span>${foot}</div>
+    <div class="wfoot"><span class="small"><b>Footing : nombre de tours (200 m)</b></span>${foot}</div>
     ${part('P2','Articulaire',2,nA===WARM_EX[1].length,`<p class="small muted">Dans cet ordre, de bas en haut.</p>${chips(WARM_EX[1])}`,'Chevilles → genoux et hanches → tronc → épaules → poignets → nuque')}
     ${part('P3','Étirements actifs-dynamiques',3,nE===4,`<p class="muted small">Chaque côté : ① j’allonge et je contracte sans bouger 4 s · ② je freine en contractant 4 s · je relâche · ③ 8 s de mouvement.</p>${seul?chips(WARM_EX[2]):`<div class="wgrid">${ETIR.map(e=>carte(e[0],e[2],e[1],['① '+e[3],'② '+e[4],'③ '+e[5]])).join('')}</div>`}`,'Mollets, ischio-jambiers, quadriceps, fléchisseurs de hanche')}
     ${part('P4','Renforcement',2,nR>=3,`<p class="small">${nR} / 3 au choix</p>${chips(WARM_EX[3])}`,'3 exercices au choix')}
     ${part('P5','Gammes',3,nG>=4,`<p class="small">${nG} / 4 au choix · 20 à 30 m, retour en trottinant</p>${seul?chips(WARM_EX[4]):`<div class="wgrid g">${GAMMES.map(g=>carte(g[0],g[2],g[1],[g[3],'✓ '+g[4]])).join('')}</div>`}`,'4 gammes au choix, 20 à 30 m')}
     ${part('P6','Fin, obligatoire',2,nF===WARM_EX[5].length,`<img src="img/echauffement/gamme-acceleration.jpg" alt="Accélération progressive sur 60 à 80 m" class="wimg wimg-acc">${chips(WARM_EX[5])}`,'3 accélérations progressives, puis 1 passage à l’allure du jour')}
-    <label class="small">Autre chose ${txt('wx',d)}</label>
+    <details class="wdet"${d.wx?' open':''}><summary>✎ Autre chose ?</summary><label class="small">${txt('wx',d)}</label></details>
     ${ty==='warmT'?`<label>Ma récup entre C1 et C2 ${txt('rc',d,'ex. 2 min marche, étirements doux, 2 min trot, je bois un peu')}</label><label>Ma récup entre C2 et C3 ${txt('rc2',d)}</label>`:''}</section>`}
   if(ty==='t3m'){const c=d.t3m||{};const dd=c3dist(c);
     return `<section class="card"><h3>Test : 3’ à fond ${who('C')}</h3><p class="muted small">La plus grande distance possible en 3 min, sans t’arrêter. Le coach compte les tours et relève le plot au coup de sifflet.</p>

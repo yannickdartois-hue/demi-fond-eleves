@@ -33,7 +33,7 @@ window.EPS_AIDE={appli:'Demi-fond · Élève',bouton:false,publics:[
 </ul>`},
 {t:'Fin de séance : bilan et envoi (5 min)',html:`<ol>
 <li>Après les étirements, touche <span class="bouton">Fin de séance · 5 min</span> : chacun remplit son bilan (ce que le coach a vu, réussite, conseil, effort ressenti…).</li>
-<li>Onglet <b>Envoyer</b> : <span class="bouton">Envoyer la séance en ligne</span> (fichiers déposés sur le Nuage du professeur) <b>ou</b> <span class="bouton">Montrer les QR codes</span> au professeur (un seul QR pour le binôme).</li>
+<li>Onglet <b>Envoyer</b> : <span class="bouton">☁️ Envoyer en ligne</span> (fichiers déposés sur le Nuage du professeur) <b>ou</b> <span class="bouton">▦ Montrer le QR au prof</span> (un seul QR pour le binôme).</li>
 </ol><p class="attention">Une séance pas encore envoyée est signalée par un <b>!</b> orange (bouton de séance, onglet Envoyer). Elle reste sur la tablette : envoyez-la au cours suivant.</p>`},
 {t:'Mon projet, mes zones',html:`<ul>
 <li>Un projet compte comme <b>tenu</b> s’il est atteint <b>et ambitieux</b> (au moins 95 % de ce que permet ta VMA, ou de ta dernière distance). Un projet trop prudent s’affiche « tenu, mais trop prudent : ne compte pas ».</li>

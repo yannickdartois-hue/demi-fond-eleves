@@ -392,13 +392,13 @@ function vEnvoi(){
   return `<section class="card"><h2>Fin de séance ${s.n}</h2><p class="muted small">${esc(s.t)}</p>${F.length&&sessState(b,sid)==='sent'?AVT('bravo','Séance envoyée. Bravo, à la prochaine !'):''}<ul class="envoi">${lignes}</ul>
    ${b.runners.some(r=>!hasData(r.seances&&r.seances[sid]))?'<p class="warn small">Chaque élève remplit sa séance (son prénom en haut de l’écran Séance). Un absent ? Marque-le « absent » : le prof le saura.</p>':''}
    ${BM.length?`<div class="bmanque"><b>Il manque le bilan de ${BM.map(([r])=>esc(r.prenom)).join(' et de ')} (1 minute).</b>${BM.map(([r,k])=>`<button class="btn pri" data-act="fairebilan" data-v="${k}">Faire le bilan de ${esc(r.prenom)}</button>`).join('')}</div>`:''}
-   <div class="gros"><button class="btn pri big" data-act="enligne" ${F.length?'':'disabled'}>Envoyer la séance en ligne</button>${ev.fichier?`<p class="ok small">✓ envoyée à ${heure(ev.fichier)}</p>`:''}
-   <button class="btn big" data-act="qr" ${F.length?'':'disabled'}>Montrer les QR codes au prof</button>${ev.qr?`<p class="ok small">✓ QR montrés à ${heure(ev.qr)}</p>`:''}
+   <div class="gros"><button class="btn pri big" data-act="qr" ${F.length?'':'disabled'}>▦ Montrer le QR au prof</button>${ev.qr?`<p class="ok small">✓ QR montrés à ${heure(ev.qr)}</p>`:''}
+   <button class="btn big" data-act="enligne" ${F.length?'':'disabled'}>☁️ Envoyer en ligne</button>${ev.fichier?`<p class="ok small">✓ envoyée à ${heure(ev.fichier)}</p>`:''}
    ${recuProf(b,sid)?'<p class="recuprof">✓ Reçue par le professeur</p>':(ev.qr||ev.fichier)?'<p class="muted small center">Réception pas encore confirmée : elle s’affichera ici quand vous scannerez le QR de la classe au prochain cours.</p>':''}
    ${st==='resend'?'<p class="warn small center">Séance modifiée depuis le dernier envoi : renvoie-la.</p>':''}</div></section>
   ${autres.length?`<section class="card todo"><h3>⚠ Pas encore envoyé${autres.length>1?'es':''} : ${autres.map(x=>x.n).join(', ')}</h3><p class="small">Envoie-les maintenant, en une seule fois.</p>
     <div class="row wrap"><button class="btn sm pri" data-act="enligneTout">Tout envoyer en ligne</button><button class="btn sm" data-act="qrTout">QR codes de rattrapage</button></div></section>`:''}
-  <p class="ver">L’envoi en ligne prépare un fichier par élève (et une copie de secours chiffrée que seul le professeur peut ouvrir), puis ouvre l’espace de dépôt de la classe.</p>`;
+  `;
 }
 
 /* ---------- Évènements ---------- */
@@ -524,8 +524,8 @@ document.addEventListener('click',async e=>{
     case 'enligne':case 'enligneTout':{
       if(a==='enligne'&&!ds.force&&bilansManquants(V.sid).length)return demandeBilan('enligne');
       const sids=a==='enligne'?[V.sid]:nonEnvoyees().map(s=>s.id);
-      if(DEMO)return modal(`<h2>Mode démo</h2><p>En vrai, ce bouton prépare un fichier par élève et ouvre l’espace de dépôt du professeur. En démo, rien n’est envoyé.</p><p class="small muted">« Montrer les QR codes » fonctionne pour voir à quoi ils ressemblent.</p><div class="row"><button class="btn" data-act="closem">Fermer</button></div>`);
-      if(!lienEnvoi())return modal(`<h2>Envoi en ligne</h2><p>L’envoi en ligne n’est pas encore activé pour ta classe (il arrive avec le QR de la classe du professeur).</p><p><b>Montre tes QR codes</b> au professeur à la place.</p><div class="row wrap" style="justify-content:space-between"><button class="btn" data-act="closem">Fermer</button><button class="btn pri" data-act="${a==='enligne'?'qr':'qrTout'}">Montrer les QR codes</button></div>`);
+      if(DEMO)return modal(`<h2>Mode démo</h2><p>En vrai, ce bouton prépare un fichier par élève et ouvre l’espace de dépôt du professeur. En démo, rien n’est envoyé.</p><p class="small muted">« ▦ Montrer le QR au prof » fonctionne pour voir à quoi ils ressemblent.</p><div class="row"><button class="btn" data-act="closem">Fermer</button></div>`);
+      if(!lienEnvoi())return modal(`<h2>Envoi en ligne</h2><p>L’envoi en ligne n’est pas encore activé pour ta classe (il arrive avec le QR de la classe du professeur).</p><p><b>Montre tes QR codes</b> au professeur à la place.</p><div class="row wrap" style="justify-content:space-between"><button class="btn" data-act="closem">Fermer</button><button class="btn pri" data-act="${a==='enligne'?'qr':'qrTout'}">▦ Montrer le QR au prof</button></div>`);
       const ok=await enregistrerFichiers(sids);if(!ok)return;
       return modal(`<h2>Dernière étape</h2><p>Les fichiers sont prêts. Touche « Déposer », puis choisis-les dans Téléchargements (ou Fichiers).</p><div class="row wrap" style="justify-content:space-between"><button class="btn" data-act="closem">Fermer</button><a class="btn pri" href="${esc(lienEnvoi())}" target="_blank" rel="noopener" data-act="closem">Déposer</a></div>`)}
     /* groupe */

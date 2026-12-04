@@ -640,3 +640,14 @@ button.lien{display:block;margin:10px 0 4px;min-height:44px;padding:0 4px;border
 .sb2-mode{flex:none;min-width:44px;border-radius:8px;border:1.5px solid #c8cfd8;background:#f3f5f8;color:#1c2128;font-family:inherit;font-weight:700;font-size:15px;padding:0 6px;cursor:pointer}
 .sb2-fin{margin:4px 2px 0;font-size:15px;font-weight:700;color:#15803d}
 @media print{.sb2{display:none}}
+
+/* v6.29 : accueil allégé — groupe en grand, en couleur (Seconde : rouge demi-fond, Terminale : rouge foncé) */
+.acc-grp{display:grid;gap:10px;margin:6px 0 12px}
+.acc-g{font:inherit;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;width:100%;min-height:76px;padding:12px 18px;border:0;border-radius:18px;background:#b91c1c;color:#fff;text-align:left;cursor:pointer;box-shadow:0 6px 16px -6px rgba(185,28,28,.6)}
+.acc-g.cyT{background:#721111;box-shadow:0 6px 16px -6px rgba(114,17,17,.6)}
+.acc-g:active{transform:scale(.98)}.acc-cad{font-size:24px}.acc-noms{flex:1;font-size:21px;font-weight:900;line-height:1.2}
+.acc-ne{flex-basis:100%;font-size:max(15px,var(--fs-min,15px));font-weight:700;background:#fff;color:#7f1d1d;border-radius:10px;padding:4px 10px}
+.acc-autres{margin:0 0 10px}
+.acc-nouveau>summary{min-height:48px;display:flex;align-items:center;font-weight:800;font-size:19px;cursor:pointer;list-style:none}.acc-nouveau>summary::-webkit-details-marker{display:none}
+.acc-nouveau[open]>summary{margin-bottom:10px}
+.acc-outils{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:18px 0 6px}.acc-outils .btn{min-height:44px;font-size:16px;padding:8px 14px}

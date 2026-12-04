@@ -335,22 +335,15 @@ function vChoix(){
   if(act&&typeof act==='object')act=act.classe||'Sans classe';
   const parC=act&&CLS.length>1?{[act]:parC0[act]}:parC0,autres=CLS.filter(c=>c!==act&&CLS.length>1);
   const C=Object.keys(ROOT.classes).sort();
-  /* v4.3 : accueil en 3 étapes numérotées */
-  const groupes=Gs.length?Object.entries(parC).map(([c,L])=>`<p class="etq">${esc(c)}${L[0][1].cy?` <span class="cls ${L[0][1].cy==='T'?'t':'s'}">${CYC[L[0][1].cy].label}</span>`:''}</p><div class="grid">${L.map(([id,g])=>{const ne=g.nonEnv&&g.nonEnv.length;
-    return `<button class="bincard ${g.cy==='T'?'cyT':''} ${ne?'nonenv':''}" data-act="choisir" data-v="${id}"><b>${g.noms&&g.noms.length?g.noms.map(esc).join(' · '):'Groupe à compléter'}</b><span class="muted small">${g.clair?'à protéger par un code':'🔒 touche pour ouvrir'}</span>${ne?`<span class="warn small">⚠ ${g.nonEnv.join(', ')} non envoyée${g.nonEnv.length>1?'s':''}</span>`:''}</button>`}).join('')}</div>`).join(''):'';
-  return `<section class="intro"><h1>Commencer la séance</h1><p>Suivez les 3 étapes, dans l’ordre.</p></section>
-  <section class="card etape"><span class="enum">1</span><div class="ecorps"><h2>Scanne le QR de la séance</h2><p>À <b>chaque cours</b>, le professeur l’affiche : il ouvre la séance du jour.</p>
-    <button class="btn pri big full" data-act="nouveauqr">📷 Scanner le QR</button></div></section>
-  <section class="card etape"><span class="enum">2</span><div class="ecorps"><h2>Touche ton groupe</h2>
-    ${Gs.length?`<p>Vous aviez <b>cet appareil</b> la dernière fois : touchez votre groupe.</p>${groupes}
-      ${autres.length?`<p class="small muted" style="margin:12px 0 6px">Votre classe n’est pas là ?</p><div class="seg">${autres.map(c=>`<button class="chip" data-act="clsactive" data-v="${esc(c)}">${esc(c)} · ${parC0[c].length} groupe${parC0[c].length>1?'s':''}</button>`).join('')}</div>`:''}
-      <p class="small muted" style="margin-top:12px">Première fois sur cet appareil ? Après le scan, touchez « Créer un nouveau groupe ».</p>`
-    :`<p>Première fois sur cet appareil : après le scan, créez votre groupe et choisissez vos noms dans la liste.</p>`}</div></section>
-  <section class="card etape"><span class="enum">3</span><div class="ecorps"><h2>Tape votre code secret</h2><p>Le code à 4 chiffres choisi par votre groupe. Oublié ? Touchez « Code oublié ? » et montrez le QR au professeur.</p></div></section>
+  /* v6.29 : accueil allégé — le groupe en premier, en grand et en couleur ; le reste en petit (le QR du jour se scanne dans la séance) */
+  const groupes=Gs.length?Object.entries(parC).map(([c,L])=>`<p class="etq">${esc(c)}${L[0][1].cy?` <span class="cls ${L[0][1].cy==='T'?'t':'s'}">${CYC[L[0][1].cy].label}</span>`:''}</p><div class="acc-grp">${L.map(([id,g])=>{const ne=g.nonEnv&&g.nonEnv.length;
+    return `<button class="acc-g ${g.cy==='T'?'cyT':''}" data-act="choisir" data-v="${id}"><span class="acc-cad" aria-hidden="true">🔒</span><span class="acc-noms">${g.noms&&g.noms.length?g.noms.map(esc).join(' · '):'Groupe à compléter'}</span>${ne?`<span class="acc-ne">⚠ ${g.nonEnv.join(', ')} non envoyée${g.nonEnv.length>1?'s':''}</span>`:''}</button>`}).join('')}</div>`).join(''):'';
+  return `<section class="intro"><h1>${Gs.length?'Ton groupe':'Commencer'}</h1></section>
+  ${Gs.length?`${groupes}${autres.length?`<div class="seg acc-autres">${autres.map(c=>`<button class="chip" data-act="clsactive" data-v="${esc(c)}">${esc(c)} · ${parC0[c].length}</button>`).join('')}</div>`:''}
+    <details class="card acc-nouveau"><summary>＋ Nouveau groupe</summary><button class="btn pri full" data-act="nouveauqr">📷 Scanner le QR de la classe</button></details>`
+  :`<section class="card"><h2 style="margin-top:0">＋ Nouveau groupe</h2><button class="btn pri big full" data-act="nouveauqr">📷 Scanner le QR de la classe</button></section>`}
   ${ancien()?`<section class="card todo"><h3>Ancien carnet numérique</h3><p class="small">${ancien()} binôme${ancien()>1?'s':''} de l’ancienne appli trouvé${ancien()>1?'s':''} sur cette tablette. Reprenez-les ici : chaque binôme choisira ensuite son code secret.</p><button class="btn pri" data-act="migrer">Reprendre les binômes de l’ancien carnet</button></section>`:''}
-  <section class="card demo-carte"><h3>Découvrir l’appli</h3><p class="small muted">Un groupe fictif déjà rempli, pour voir tous les écrans. Rien n’est enregistré ni envoyé.</p>
-    <div class="row wrap"><button class="btn" data-act="demo" data-v="S">Démo Seconde</button><button class="btn" data-act="demo" data-v="T">Démo Terminale</button></div></section>
-  <p class="ver"><b data-ver data-pref="Version " data-suf=" · ">${APP_VERSION?'Version '+APP_VERSION+' · ':''}</b>Si le professeur annonce une version plus récente, fermez complètement l’appli puis rouvrez-la. Les données restent sur cette tablette : elles partent seulement quand votre groupe les envoie au professeur.</p>`;
+  <div class="acc-outils"><button class="btn" data-act="demo" data-v="S">👀 Démo Seconde</button><button class="btn" data-act="demo" data-v="T">👀 Démo Terminale</button></div>`;
 }
 /* ----- Groupe ----- */
 function vGroupe(){
@@ -626,9 +619,11 @@ return `<section class="card"><h3>Conseils du coureur</h3>${D.map(([t,x])=>`<det
 function chOuvrir(){V.tab='chrono'}
 
 /* Séance du jour (eps-code.js v2, commun) : la saisie ne s’ouvre qu’en cours, en scannant le QR du jour du professeur (2 h). Aucun code à taper. */
-if(window.EPSCode)EPSCode.eleve({app:'dfe',classe:()=>G&&G.classe||'',seance:()=>G?String(V.sid||''):'',seances:()=>G?sessOf(G.cy).map(s=>s.id):[],nom:s=>(SBY[s]||{n:s}).n,
+/* v6.29 : un groupe sans classe, ou dont la classe est écrite autrement (« tg3 »), prend celle du QR du jour */
+function classeQR(o){if(!G||DEMO||!o||o.t!=='C'||!o.c||G.classe===o.c)return;const n=c=>String(c||'').toUpperCase().replace(/\s+/g,'');if(!G.classe||n(G.classe)===n(o.c)){G.classe=o.c;save()}}
+if(window.EPSCode)EPSCode.eleve({app:'dfe',classe:()=>G?(G.classe||'—'):'',seance:()=>G?String(V.sid||''):'',seances:()=>G?sessOf(G.cy).map(s=>s.id):[],nom:s=>(SBY[s]||{n:s}).n,
   ouvrir:s=>{if(!G)return;V.sid=s;V.tab='seance';V.ri=0;V.cur=0;V.ph='piste';V.presOpen=false;G.jours=G.jours||{};G.jours[today()]=s;save();render()},
-  cleObligatoire:true,qrApp:'DFE',scanner:v=>scannerQR(async o=>{await v(o);return recevoirClasse(o)},'QR du jour','Scanne le QR affiché par le professeur : la séance s’ouvre.','Ce QR n’est pas un QR de cette appli. Demande le QR du jour à ton professeur.'),
+  cleObligatoire:true,qrApp:'DFE',scanner:v=>scannerQR(async o=>{classeQR(o);await v(o);return recevoirClasse(o)},'QR du jour','Scanne le QR affiché par le professeur : la séance s’ouvre.','Ce QR n’est pas un QR de cette appli. Demande le QR du jour à ton professeur.'),
   actif:()=>!!G&&['seance','moi','chrono'].includes(V.tab),libreSel:'[data-tab],[data-ph],[data-ri],[data-sess],[data-cur],[data-calc]',libre:['calc','closem','qrnav','qrp'],demo:()=>DEMO});
 
 /* ---------- minuteur d'échauffement (réglable, bip à la fin) ---------- */

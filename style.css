@@ -651,3 +651,4 @@ button.lien{display:block;margin:10px 0 4px;min-height:44px;padding:0 4px;border
 .acc-nouveau>summary{min-height:48px;display:flex;align-items:center;font-weight:800;font-size:19px;cursor:pointer;list-style:none}.acc-nouveau>summary::-webkit-details-marker{display:none}
 .acc-nouveau[open]>summary{margin-bottom:10px}
 .acc-outils{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:18px 0 6px}.acc-outils .btn{min-height:44px;font-size:16px;padding:8px 14px}
+#onglets .ti-emoji{font-style:normal;font-size:22px;line-height:24px;height:24px;display:block}

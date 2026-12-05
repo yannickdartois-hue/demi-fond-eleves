@@ -681,3 +681,11 @@ html body .xchr.flotte:not(.marche):not(.pause) .xc-raz{display:none}
 .wfoot .wfoot-l{flex-wrap:wrap;gap:6px 8px}.wfoot .wfoot-l>b{min-width:48px}.wfoot-m{white-space:nowrap}
 /* le minuteur d'échauffement reste caché tant qu'on ne l'a pas lancé (l'attribut hidden était écrasé par display:flex) */
 .wtimer[hidden]{display:none!important}
+
+/* v6.35 · effort du bilan en 10 boutons visage (comme en musculation) */
+.rB{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:8px 0 4px}
+.rBt{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:60px;padding:4px 2px;border:2px solid;border-radius:12px;background:#fff;font:inherit;cursor:pointer}
+.rBt b{font:800 20px/1 var(--font-display,system-ui)}
+.rBt.on{box-shadow:0 0 0 3px #12222b}
+.rpeS2 .rpeS-l{margin-top:10px}
+.rpeS2.vide .rpeS-l{color:#64748b}

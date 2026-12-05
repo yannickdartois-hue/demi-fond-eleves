@@ -270,7 +270,8 @@ function sessView(){
   const blocs=s.blocks.map(bk).filter(B=>phaseOf(B)===ph);
   /* S3, T3, T4 : la carte des objectifs reste ouverte EN HAUT de la séance. */
   const calcAvant=!M&&OBJ_OUVERTS.includes(s.id)&&vma;
-  if(ph==='fin')return head+phases+`<section class="card thin"><p class="small"><b>Après les étirements, 5 minutes :</b> chacun remplit son bilan, puis le binôme envoie la séance.</p></section>
+  const pres1F=!V.presOpen&&b.runners.length>1&&b.runners.every(r=>!((r.seances&&r.seances[s.id]||{}).st))&&!co.need&&!co.rep&&co.n;
+  if(ph==='fin')return (pres1F?head.replace(presView(b,s.id),presUne(b,s.id,run,co)):head)+phases+`<section class="card thin"><p class="small"><b>Après les étirements, 5 minutes :</b> chacun remplit son bilan, puis le binôme envoie la séance.</p></section>
   ${stepsBar(s,d)}${blocs.map(B=>stepWrap(withHelp(avecExpl(blockView(B,s,run,d,vma),B,s,run,d,vma),B[0],B,s),B,s,d)).join('')}
   ${stepWrap(withHelp(bilanView(s,run,d,t,n,vma),'bilan',[],s),['bilan'],s,d)}`+qrBtn;
   const obj=M?'':objCard(s,run,d,vMes,vma);
@@ -658,13 +659,15 @@ function bilanView(s,run,d,t,n,v){
 /* v5.1 : effort ressenti — échelle CR-10 de Borg (1 à 10), curseur coloré, repères de parole ; rien n'est placé au départ */
 const RPE_MOT=['','très, très facile','facile','modéré','un peu difficile','difficile','entre les deux','très difficile','entre les deux','presque maximal','maximal'];
 const RPE_PAR=['','je pourrais continuer des heures','je respire calmement','je peux parler en phrases','je respire vite, je parle en phrases courtes','je ne peux dire que quelques mots','quelques mots, avec peine','je ne peux dire que 2 ou 3 mots','je ne peux répondre que par un mot','je ne peux plus parler','je ne pourrais pas aller plus loin'];
-const RPE_COUL=['','#16a34a','#4caf1f','#84cc16','#c5c814','#facc15','#fbbf24','#fb923c','#f2643a','#ef4444','#991b1b'];
-const rpeLect=v=>v?`<b>${v}</b><span>${RPE_MOT[v]}<small>${RPE_PAR[v]}</small></span>`:'<span>Touche la barre pour placer ton effort</span>';
-const rpeStyle=v=>v?`background:${RPE_COUL[v]};color:${v>=4&&v<=6?'#3d2e00':'#fff'}`:'';
+/* v6.35 : 10 boutons visage, du vert au rouge, comme en musculation (texte blanc lisible, contraste ≥ 4,5) */
+const RPE_COUL=['','#14532d','#166534','#15803d','#4d7c0f','#6b6a0a','#a16207','#b45309','#c2410c','#b91c1c','#7f1d1d'];
+const RPE_BOUCHE=['','M8 14 Q12 19 16 14','M8 14 Q12 19 16 14','M8.5 14.5 Q12 17 15.5 14.5','M8.5 14.5 Q12 17 15.5 14.5','M8.5 15 L15.5 15','M8.5 15 L15.5 15','M8 16 L10 14.5 L12 16 L14 14.5 L16 16','M8 16 L10 14.5 L12 16 L14 14.5 L16 16','M8 17 Q12 13 16 17','M8 17 Q12 13 16 17'];
+const rpeVisage=k=>`<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="9" cy="10" r="1" fill="currentColor"/><circle cx="15" cy="10" r="1" fill="currentColor"/><path d="${RPE_BOUCHE[k]}"/></svg>`;
+const rpeLect=v=>v?`<b>${v}</b><span>${RPE_MOT[v]}<small>${RPE_PAR[v]}</small></span>`:'<span>Touche le visage qui correspond à ton effort</span>';
+const rpeStyle=v=>v?`background:${RPE_COUL[v]};color:#fff`:'';
 function rpeSlider(d){let v=num(getPath(d,'bl.rpe'));if(v!=null)v=Math.max(1,Math.min(10,Math.round(v)));
-  return `<p class="small muted" style="margin:-2px 0 12px">Sur l’ensemble de la séance. Fais glisser le rond sur la couleur qui correspond à ton effort.<br><b>Repère :</b> si on te parlait au moment le plus dur, que pourrais-tu répondre ?</p>
-  <div class="rpeS ${v?'':'vide'}"><div class="rpeS-bar"></div><input type="range" class="rpeR" min="1" max="10" step="1" value="${v||5}" data-p="bl.rpe" aria-label="Mon effort de 1 à 10">
-  <div class="rpeS-t">${[1,2,3,4,5,6,7,8,9,10].map(k=>`<span class="${k===v?'on':''}">${k}</span>`).join('')}</div><div class="rpeS-e"><span>très facile</span><span>maximal</span></div>
+  return `<p class="small muted" style="margin:-2px 0 8px">Sur l’ensemble de la séance. <b>Repère :</b> au moment le plus dur, que pouvais-tu dire ?</p>
+  <div class="rpeS2 ${v?'':'vide'}" role="group" aria-label="Mon effort de 1 à 10"><div class="rB">${[1,2,3,4,5,6,7,8,9,10].map(k=>{const on=k===v,c=RPE_COUL[k];return `<button type="button" class="rBt${on?' on':''}" data-set="bl.rpe" data-v="${k}" aria-pressed="${on}" aria-label="${k} : ${RPE_MOT[k]}" style="${on?`background:${c};color:#fff;border-color:${c}`:`color:${c};border-color:${c}`}">${rpeVisage(k)}<b>${k}</b></button>`}).join('')}</div>
   <div class="rpeS-l" style="${rpeStyle(v)}">${rpeLect(v)}</div></div>`}
 function majRpe(el){const v=+el.value,w=el.closest('.rpeS');if(!w)return;w.classList.remove('vide');const l=w.querySelector('.rpeS-l');l.innerHTML=rpeLect(v);l.setAttribute('style',rpeStyle(v));
   w.querySelectorAll('.rpeS-t span').forEach((x,i)=>x.classList.toggle('on',i+1===v))}

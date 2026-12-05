@@ -698,3 +698,10 @@ html body label.tog input{flex:none;width:28px!important;height:28px;margin:0}
 /* v6.37 · chrono de classe : les formats tiennent sur une seule rangée qui défile */
 .card.chrono>.seg{flex-wrap:nowrap!important;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:6px;-webkit-overflow-scrolling:touch}
 .card.chrono>.seg .chip{flex:none;white-space:nowrap;scroll-snap-align:start}
+/* v6.38 · échauffement plus serré : une étape par ligne, « Détail » juste dessous (comme en musculation) */
+.wpart{padding:6px 8px;margin:6px 0;row-gap:0}
+.wpart-bt{min-height:48px}
+.wpart .wdet{margin:0}.wpart .wdet>summary{min-height:36px!important;display:flex;align-items:center;padding:0 4px 0 44px;margin:0!important;list-style:none}
+.wpart .wdet>summary::-webkit-details-marker{display:none}
+/* bande « Saisies de … · Passer à … ▶ » sur une seule ligne, comme en musculation */
+html body .tour{flex-wrap:nowrap}html body .tour .tour-sw{flex:0 0 auto}

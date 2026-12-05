@@ -695,3 +695,6 @@ html body .nonenvoye.ne1{display:flex;align-items:center;justify-content:space-b
 html body .nonenvoye.ne1 b{flex:none;white-space:nowrap}
 html body label.tog{display:flex!important;flex-direction:row!important;align-items:center;justify-content:flex-start;gap:12px;text-align:left;min-height:48px;margin:4px 0;font-weight:700}
 html body label.tog input{flex:none;width:28px!important;height:28px;margin:0}
+/* v6.37 · chrono de classe : les formats tiennent sur une seule rangée qui défile */
+.card.chrono>.seg{flex-wrap:nowrap!important;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:6px;-webkit-overflow-scrolling:touch}
+.card.chrono>.seg .chip{flex:none;white-space:nowrap;scroll-snap-align:start}

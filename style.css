@@ -689,3 +689,9 @@ html body .xchr.flotte:not(.marche):not(.pause) .xc-raz{display:none}
 .rBt.on{box-shadow:0 0 0 3px #12222b}
 .rpeS2 .rpeS-l{margin-top:10px}
 .rpeS2.vide .rpeS-l{color:#64748b}
+
+/* v6.36 · rappel d'envoi sur une ligne ; options du chrono de classe alignées (case à gauche du texte) */
+html body .nonenvoye.ne1{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:52px;padding:8px 14px;margin:8px 0;border-radius:14px;text-align:left;font:inherit;font-size:16px}
+html body .nonenvoye.ne1 b{flex:none;white-space:nowrap}
+html body label.tog{display:flex!important;flex-direction:row!important;align-items:center;justify-content:flex-start;gap:12px;text-align:left;min-height:48px;margin:4px 0;font-weight:700}
+html body label.tog input{flex:none;width:28px!important;height:28px;margin:0}

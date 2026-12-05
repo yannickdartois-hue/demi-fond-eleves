@@ -705,3 +705,27 @@ html body label.tog input{flex:none;width:28px!important;height:28px;margin:0}
 .wpart .wdet>summary::-webkit-details-marker{display:none}
 /* bande « Saisies de … · Passer à … ▶ » sur une seule ligne, comme en musculation */
 html body .tour{flex-wrap:nowrap}html body .tour .tour-sw{flex:0 0 auto}
+/* v6.39 : récupération = rouge (charte : repos rouge, terminé bleu nuit) ; pouls sur une ligne dans la bande */
+.recband{background:#b91c1c}.recband.fini{background:#12222b}
+.poulsl{display:flex;gap:6px;align-items:stretch;margin:6px 4px 0}
+.poulsl .poulsgo{flex:1;min-height:48px;font-size:17px;border-radius:12px;animation:pulsec 1.2s infinite}
+.poulsl .chip{min-height:48px;background:#fff;color:#14181f}
+/* v6.39 : une répétition = une ligne (cible + saisie côte à côte) */
+.s400{align-items:center;gap:6px 12px}.s400 .sl{font-size:15px}
+.cible400{flex-direction:column;align-items:flex-start;gap:0;margin:0}.cible400 span{font-size:max(12px,var(--fs-min,15px))}.cible400 b{font-size:30px}
+.s400>label{display:flex;flex-direction:column}
+.reps.r8{grid-template-columns:1fr;gap:6px}
+.r8 .rep.col{flex-direction:row;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:6px 8px}
+.r8 .rep.col label{display:flex;align-items:center;gap:6px}.r8 .rep.col label .stp{margin:0}
+@media (max-width:560px){.r8 .stp .in,.r8 .stp.tm .in{width:64px;max-width:64px}.r8 .sb.s5{min-width:38px}}
+/* v6.39 : choix du bilan en boutons sur 2 colonnes */
+.bilan .choix{display:grid;grid-template-columns:1fr 1fr;gap:6px}.bilan .choix .ch{min-height:48px;justify-content:center;text-align:center}
+.s400>label{flex-direction:row;align-items:center;gap:8px}.s400>label .stp{margin:0}
+.r8 .rep.col{display:grid;grid-template-columns:24px 1fr;gap:4px 8px}.r8 .rep.col>span{grid-row:1/3}
+.r8 .rep.col label{justify-content:space-between;min-width:0}
+html body .reps.r8 .rep.col label{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:6px;width:100%}
+html body .reps.r8 .stp{gap:4px}html body .reps.r8 .sb{min-width:40px;min-height:48px}html body .reps.r8 .sb.s5{min-width:36px}
+html body .reps.r8 .stp .in{width:56px;max-width:56px}
+html body .reps.r8 .rep .stp{width:auto;flex:none}
+html body .s400>label{flex-direction:column;align-items:flex-start;gap:2px}
+html body .s400 .altann{flex-basis:100%;text-align:left}

@@ -719,7 +719,7 @@ function recAff(){const main=document.getElementById('main');if(!REC||!main)retu
   const r=Math.ceil(recReste()),t=Math.floor(r/60)+':'+String(r%60).padStart(2,'0');
   if(r<=0&&!REC.bip){REC.bip=true;if(!SIF('reprise'))wBip()}
   const html=`<div class="recband ${r<=0?'fini':''}"><span>${r<=0?'Récupération finie : on repart !':'Récupération '+Math.round(REC.tot/60*2)/2+'’'}${r>0&&REC.cons?'<small style="display:block;font-weight:600">'+REC.cons+'</small>':''}</span><b>${t}</b><span class="rb"><button type="button" class="chip sm" data-rc="m">−30 s</button><button type="button" class="chip sm" data-rc="p">+30 s</button><button type="button" class="chip sm" data-rc="x" aria-label="Fermer">✕</button></span></div>
-   ${REC.pouls?`<div class="poulscard"><b>❤ Prends ton pouls maintenant !</b><span>Tout de suite après l’effort, avant qu’il redescende.</span><button type="button" class="poulsgo" data-rc="pl">❤ Touche ici pour compter 15 s</button><button type="button" class="lnk small" data-rc="np">Pas cette fois</button></div>`:''}`;
+   ${REC.pouls?`<div class="poulsl"><button type="button" class="poulsgo" data-rc="pl">❤ Mon pouls (15 s)</button><button type="button" class="chip sm" data-rc="np">Plus tard</button></div>`:''}`;
   if(b.dataset.h!==html){b.innerHTML=html;b.dataset.h=html}}
 new MutationObserver(()=>{if(REC&&V.tab==='seance'&&!document.getElementById('recband'))recAff();if(XC.plein&&!document.querySelector('.xchr.flotte'))xcPlein(false);else if(document.querySelector('.xchr'))xcAff()}).observe(document.getElementById('main')||document.body,{childList:true});
 /* pouls libre : bouton ❤ et carte de récupération ; la mesure est gardée dans la séance du coureur affiché */

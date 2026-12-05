@@ -207,6 +207,9 @@ function coachOf(b,ri,sid){const d=sd(b.runners[ri],sid);if(d.cx&&d.cx.n)return 
   for(let k=1;k<n;k++){const p=b.runners[(ri+k)%n];const pd=p.seances&&p.seances[sid];if(!(pd&&pd.st==='abs'))return {n:p.prenom,full:p.full,rep:false,auto:k>1}}
   return {n:'',rep:false,need:true}}
 const prenoms=b=>{const L=b.runners.map(r=>esc(r.prenom));return L.length<2?L.join(''):L.slice(0,-1).join(', ')+' et '+L[L.length-1]};
+function presUne(b,sid,run,co){const ads=b.runners.filter(r=>(r.seances&&r.seances[sid]||{}).ad).map(r=>esc(r.prenom));
+  return `<details class="presline pres1"><summary><span>✓ <b>${prenoms(b)}</b> ${b.runners.length>1?'présents':'présent(e)'}${ads.length?` · <b>${ads.join(' et ')}</b> adapté`:''}${b.runners.length>1?` · coach : <b>${esc(co.n)}</b>`:''}</span><span class="pres1-f" aria-hidden="true">›</span></summary>
+   <div class="pres1-b"><button class="chip sm" data-act="presopen">Absent, blessé, adapté ?</button>${b.runners.length>1?'<button class="chip sm" data-act="chcoach">Changer de coach</button>':''}</div></details>`}
 function presView(b,sid){
   const sts=b.runners.map(r=>(r.seances&&r.seances[sid]||{}).st||'');
   const ads=b.runners.filter(r=>(r.seances&&r.seances[sid]||{}).ad).map(r=>esc(r.prenom));
@@ -271,8 +274,11 @@ function sessView(){
   ${stepsBar(s,d)}${blocs.map(B=>stepWrap(withHelp(avecExpl(blockView(B,s,run,d,vma),B,s,run,d,vma),B[0],B,s),B,s,d)).join('')}
   ${stepWrap(withHelp(bilanView(s,run,d,t,n,vma),'bilan',[],s),['bilan'],s,d)}`+qrBtn;
   const obj=M?'':objCard(s,run,d,vMes,vma);
-  return head+`<div class="coachline mini ${co.need?'warn':''}"><span>Coach de ${esc(run.prenom)} : <b>${co.n?esc(co.n):'à choisir'}</b>${co.rep?` <span class="tag">remplaçant · ${esc(WHY_TXT[co.why]||'')}</span>`:''}</span>
-   <button class="lnk small" data-act="chcoach">${co.rep?'modifier le coach':'changer de coach'}</button></div>
+  /* v6.34 : présence et coach sur une seule ligne repliée quand tout est normal */
+  const pres1=!V.presOpen&&b.runners.every(r=>!((r.seances&&r.seances[s.id]||{}).st))&&!co.need&&!co.rep&&co.n;
+  const ligneCoach=`<div class="coachline mini ${co.need?'warn':''}"><span>Coach de ${esc(run.prenom)} : <b>${co.n?esc(co.n):'à choisir'}</b>${co.rep?` <span class="tag">remplaçant · ${esc(WHY_TXT[co.why]||'')}</span>`:''}</span>
+   <button class="lnk small" data-act="chcoach">${co.rep?'modifier le coach':'changer de coach'}</button></div>`;
+  return (pres1?head.replace(presView(b,s.id),presUne(b,s.id,run,co)):head+ligneCoach)+`
   ${co.need?'<p class="warn small center">Ton coach habituel est absent : choisis un coach remplaçant avant de courir.</p>':''}
   ${objRecu(b,ri,s)}
   ${d.ad?`<section class="card thin adapt"><p><b>Pratique adaptée</b> (avis médical, asthme, reprise…) : tu peux alterner course et marche, par exemple 1’ de course et 30" de marche. Ton but : la régularité, pas la distance. Tolérances élargies : 3’ à 20 m, 1’30 en zone 2, temps à 4 s.</p></section>`:''}
@@ -282,8 +288,7 @@ function sessView(){
   ${blocs.map(B=>{const ens=ENSEMBLE.includes(B[0])&&b.runners.length>1;const bin=BINOME.includes(B[0])&&b.runners.length>1;
     const h=ens?ensembleView(B,s,b):bin?withHelp(avecExpl(blockView(B,s,b.runners[0],sd(b.runners[0],s.id),vma),B,s,b.runners[0],sd(b.runners[0],s.id),vma),B[0],B,s).replace(/data-(p|stp|set|tog)="/g,'data-rn="0" data-bin="1" data-$1="'):withHelp(avecExpl(blockView(B,s,run,d,vma),B,s,run,d,vma),B[0],B,s);return stepWrap(decorate(h,B,s,d,b,ri,ens),B,s,d)}).join('')}
   ${b.runners.length>1?`<style>body{background:var(--run-${COUL[ri]||'a'})!important}</style>`:''}
-  <button type="button" class="pouls-fab" data-pls="1" aria-label="Prendre mon pouls">❤ Pouls</button>
-  <div class="xchr flotte" role="group" aria-label="Chronomètre"><button type="button" class="xc-min" data-xc="min" aria-label="Réduire le chronomètre">${XC_ICO.min}<span>Réduire</span></button><button type="button" class="xc-plein" data-xc="plein" aria-label="Agrandir le chronomètre en plein écran" title="Plein écran"><b class="xchr-t">0:00,0</b><span class="xc-agr">${XC_ICO.agr}</span></button><button type="button" class="chip xc-go" data-xc="go" data-e="zero" aria-label="Démarrer le chronomètre" title="Démarrer">${XC_ICO.play}</button><button type="button" class="chip xc-raz" data-xc="r" aria-label="Remettre le chronomètre à zéro" title="Remettre à zéro" disabled>${XC_ICO.raz}</button></div>
+  <div class="xchr flotte" role="group" aria-label="Chronomètre"><button type="button" class="xc-min" data-xc="min" aria-label="Réduire le chronomètre">${XC_ICO.min}<span>Réduire</span></button><button type="button" class="xc-plein" data-xc="plein" aria-label="Agrandir le chronomètre en plein écran" title="Plein écran"><b class="xchr-t">0:00,0</b><span class="xc-agr">${XC_ICO.agr}</span></button><button type="button" class="chip xc-go" data-xc="go" data-e="zero" aria-label="Démarrer le chronomètre" title="Démarrer">${XC_ICO.play}</button><button type="button" class="chip xc-raz" data-xc="r" aria-label="Remettre le chronomètre à zéro" title="Remettre à zéro" disabled>${XC_ICO.raz}</button><button type="button" class="chip xc-pls" data-pls="1" aria-label="Prendre mon pouls" title="Prendre mon pouls">❤</button></div>
   ${M?`<div class="vmaline"><span>Ma vitesse de marche : <b>${vma?fV(vma)+' km/h':'à mesurer en '+(s.id[0]==='t'?'T1':'S1')}</b></span></div>`:`<div class="vmaline"><span>${s.id[0]==='s'?'Ma vitesse sur 3’':'VMA utilisée'} : <b>${vma?fV(vma)+' km/h':'à mesurer en '+(s.id[0]==='t'?'T2':'S1')}</b>${s.id[0]==='s'&&vma?' <span class="muted">· VMA estimée '+fV(vma*VMA_3)+'</span>':''}</span><button class="btn sm" data-act="calc">🧮 Calculer</button></div>`}
   ${calcAvant?'':obj}
   ${(x=>x?`<div class="vmaline"><span>📏 Distance de la séance : <b>${x} m</b> <span class="muted">(échauffement compris)</span></span></div>`:'')(distSeance(run,s.id))}
@@ -452,14 +457,13 @@ function blockView(b,s,run,d,vma){
     const carte=(k,f,t,lignes)=>seul?'':`<button class="wcard ${has(k)?'on':''}" data-tog="wc" data-all="1" data-v="${k}">${img(f)}<b>${esc(t)}</b>${lignes.map(l=>`<span>${esc(l)}</span>`).join('')}</button>`;
     const prem=['s1','t1'].includes(s.id);const part=(k,titre,min,fait,detail,note)=>{const ok=has(k)||fait;return `<div class="wpart${ok?' on':''}"><button type="button" class="wpart-bt" data-tog="wc" data-all="1" data-v="${k}" aria-pressed="${has(k)}"><span class="wpart-c">${ok?'✓':''}</span><span><b>${titre}</b> <span class="muted">· ${min} min</span>${note&&prem?`<br><span class="small muted">${note}</span>`:''}</span></button>
       <button type="button" class="wpart-min" data-wtim="${min*60}" aria-label="Minuteur ${min} min">⏱ ${min}′</button>
-      <details class="wdet"><summary>Voir le détail</summary>${note&&!prem?`<p class="small"><b>${note}</b></p>`:''}${detail}</details></div>`};
+      <details class="wdet"><summary>Détail</summary>${note&&!prem?`<p class="small"><b>${note}</b></p>`:''}${detail}</details></div>`};
     /* v6.31 : la description de chaque partie n'est affichée qu'à la 1re séance ; ensuite elle est dans « Voir le détail » */
     const noms=RS.map(r=>esc(r.prenom)).join(' et ');
     /* footing en tours de piste (200 m) + quart de tour : « 4 tours et demi » = 900 m */
     const foot=RS.map((r,i)=>{const m=num(dA[i].wfoot);const t=m==null?null:m/200;const ent=t==null?null:Math.floor(t+1e-6),q=t==null?null:Math.round((t-ent)*4)/4;
-      const qs=[[0,'0'],[0.25,'¼'],[0.5,'½'],[0.75,'¾']];
-      return `<div class="wfoot-l"><b>${esc(r.prenom)}</b><span class="stp"><button type="button" class="sb" data-wft="${i}" data-dl="-1" aria-label="un tour de moins">−</button><span class="in wft-n">${ent==null?'–':ent}</span><button type="button" class="sb" data-wft="${i}" data-dl="1" aria-label="un tour de plus">+</button></span><span class="small">tour${ent>1?'s':''} et</span>
-      <span class="seg wfq">${qs.map(([v,l])=>`<button type="button" class="chip sm ${q===v&&m!=null?'on':''}" data-wfq="${i}" data-v="${v}">${l}</button>`).join('')}</span><span class="small muted">${m==null?'':'= '+m+' m'}</span></div>`}).join('');
+      const QL={0:'+ ¼',0.25:'¼',0.5:'½',0.75:'¾'},qn=q==null?0.25:(q+0.25)%1;
+      return `<div class="wfoot-l"><b>${esc(r.prenom)}</b><span class="stp"><button type="button" class="sb" data-wft="${i}" data-dl="-1" aria-label="un tour de moins">−</button><span class="in wft-n">${ent==null?'–':ent}</span><button type="button" class="sb" data-wft="${i}" data-dl="1" aria-label="un tour de plus">+</button></span><button type="button" class="chip sm wfq1${q?' on':''}" data-wfq="${i}" data-v="${qn}" aria-label="Quart de tour en plus : ${q?QL[q]:'aucun'}">${QL[q||0]}</button>${m==null?'':`<span class="small muted wfoot-m">= ${m} m</span>`}</div>`}).join('');
     return `<section class="card"><h3>1 · Notre échauffement ${who('R')}</h3>
     <p class="small"><a class="lnk small" href="fiche-echauffement-demi-fond.pdf" target="_blank" rel="noopener">📄 Fiche illustrée (PDF)</a>${seul?'':` · <span class="muted">une coche vaut pour ${RS.length>2?'tous':'les deux'}</span>`}</p>
     <div class="wtimer" id="wtimer" hidden><span class="wtimer-t" id="wtt">0:00</span><button type="button" class="chip sm" data-wta="go" id="wtgo">Démarrer</button><button type="button" class="chip sm" data-wta="m">−30 s</button><button type="button" class="chip sm" data-wta="p">+30 s</button><button type="button" class="chip sm" data-wta="x" aria-label="Fermer le minuteur">✕</button></div>

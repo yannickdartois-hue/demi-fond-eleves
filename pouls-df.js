@@ -30,16 +30,15 @@
     const fin=main.querySelector('button.btn.big.full[data-ph="fin"]');if(!fin||main.querySelector('.pouls-piste'))return;
     const fc=num(getPath(d,'bl.fc')),rec=num(getPath(d,'bl.fcr'));
     const c=document.createElement('section');c.className='card thin pouls-piste';
-    c.innerHTML=`<p><b>❤ Ma FC en fin de série</b> <span class="muted small">(facultatif) · juste après la dernière série, avant de récupérer</span></p>
-      ${fc!=null?`<p class="small">FC notée : <b>${fc} /min</b>${rec!=null?` · récupération 1 min : ${fc} → ${rec} (−${Math.max(0,fc-rec)}, ${EPSPouls.appreciation(fc-rec)})`:''}</p>`:''}
-      <button type="button" class="eps-pouls-bt" data-pouls-p="bl.fc"><span aria-hidden="true">❤</span> ${fc!=null?'Reprendre mon pouls':'Prendre mon pouls'}</button>`;
+    /* v6.34 : une seule ligne ; l'explication est dans la fenêtre de prise de pouls */
+    c.innerHTML=`<button type="button" class="eps-pouls-bt" data-pouls-p="bl.fc"><span aria-hidden="true">❤</span> ${fc!=null?`Pouls fin de série : ${fc} /min · reprendre`:'Pouls en fin de dernière série (facultatif)'}</button>${fc!=null&&rec!=null?`<p class="small">Récupération 1 min : ${fc} → ${rec} (−${Math.max(0,fc-rec)}, ${EPSPouls.appreciation(fc-rec)})</p>`:''}`;
     fin.insertAdjacentElement('beforebegin',c)}
 
   main.addEventListener('click',e=>{const bt=e.target.closest('.eps-pouls-bt');if(!bt)return;e.preventDefault();e.stopPropagation();
     const p=bt.dataset.poulsP;const bilan=p==='bl.fc';
     EPSPouls.ouvrir({
       titre:bilan?'FC en fin de série':'FC après cette allure',
-      note:'Mesure tout de suite après l’effort : le pouls baisse vite.',
+      note:bilan?'Juste après la dernière série, avant de récupérer : le pouls baisse vite.':'Mesure tout de suite après l’effort : le pouls baisse vite.',
       recup:true,
       onFC:v=>{const d=donnees();if(!d)return;
         const o=getPath(d,p.replace(/\.fc$/,''));if(o&&typeof o==='object')delete o.fcr;   /* nouvelle mesure : l'ancienne récupération ne vaut plus */

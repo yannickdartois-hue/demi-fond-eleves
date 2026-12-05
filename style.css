@@ -652,3 +652,32 @@ button.lien{display:block;margin:10px 0 4px;min-height:44px;padding:0 4px;border
 .acc-nouveau[open]>summary{margin-bottom:10px}
 .acc-outils{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:18px 0 6px}.acc-outils .btn{min-height:44px;font-size:16px;padding:8px 14px}
 #onglets .ti-emoji{font-style:normal;font-size:22px;line-height:24px;height:24px;display:block}
+
+/* v6.34 · Séance plus légère sur téléphone
+   1. Chrono flottant en une seule rangée (temps · départ · zéro · pouls) : plus de bouton Pouls séparé.
+   2. Footing : une ligne par élève.  3. « Détail » discret.  4. Présence et coach sur une ligne repliée. */
+html body .xchr.flotte .xc-pls{background:#e11d48;color:#fff;font-size:22px}
+html body .xchr.flotte.plein .xc-pls{display:none}
+html body .xchr.flotte:not(.marche):not(.pause) .xc-raz{display:none}
+@media (max-width:560px){
+  html body .xchr.flotte:not(.plein){grid-template-columns:auto auto auto auto;align-items:center;gap:6px;padding:6px;max-width:calc(100vw - 16px)}
+  html body .xchr.flotte:not(.plein) .xc-plein{grid-column:auto;gap:6px}
+  html body .xchr.flotte:not(.plein) .xchr-t{font-size:28px;padding:0 2px}
+  html body .xchr.flotte:not(.plein) .xc-agr{width:26px;height:26px}
+  html body .xchr.flotte:not(.plein) .chip{min-height:48px;min-width:52px}
+  .xchr-place{height:76px}
+  body:has(.xchr.flotte) #toast{bottom:calc(150px + env(safe-area-inset-bottom,0px))}
+}
+@media (min-width:561px){html body .xchr.flotte:not(.plein){grid-template-columns:auto auto auto auto}}
+.wfoot .wfoot-l{flex-wrap:nowrap}
+.wfq1{min-width:56px;font-weight:800}
+.wdet summary{color:var(--muted,#5b6470);font-weight:600;font-size:max(15px,var(--fs-min,15px))}
+.presline.pres1{display:block;padding:0}
+.presline.pres1 summary{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:48px;padding:6px 16px;cursor:pointer;list-style:none}
+.presline.pres1 summary::-webkit-details-marker{display:none}
+.pres1-f{font-size:22px;color:var(--muted,#5b6470);transition:transform .15s}
+.presline.pres1[open] .pres1-f{transform:rotate(90deg)}
+.pres1-b{display:flex;flex-wrap:wrap;gap:8px;padding:0 16px 12px}
+.wfoot .wfoot-l{flex-wrap:wrap;gap:6px 8px}.wfoot .wfoot-l>b{min-width:48px}.wfoot-m{white-space:nowrap}
+/* le minuteur d'échauffement reste caché tant qu'on ne l'a pas lancé (l'attribut hidden était écrasé par display:flex) */
+.wtimer[hidden]{display:none!important}

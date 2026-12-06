@@ -741,6 +741,5 @@ html body header button.bseance .se-l2 span{display:inline!important}
 .se-ailleurs{position:sticky;top:var(--hh,0px);z-index:15;display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;background:#c2410c;color:#fff;border-radius:12px;padding:8px 10px;margin:0 0 10px;font-size:16px}
 .se-ailleurs button[data-act="seJour"]{margin-left:auto;min-height:44px;border:0;border-radius:10px;background:#fff;color:#7c2d12;font:inherit;font-weight:800;font-size:15px;padding:0 12px;cursor:pointer}
 .se-ailleurs .lnk{color:#fff;flex-basis:100%;text-align:left;font-size:14px}
-body.eps-demo-actif #eps-version{top:auto!important;bottom:calc(env(safe-area-inset-bottom,0px) + 74px)!important}
 html body header button.bseance .se-l2{background:var(--tartan)}html body header button.bseance.sent .se-l2{background:var(--acc2)}
 html body header button.bseance .eps-se-txt .se-l1{display:block!important}

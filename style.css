@@ -729,3 +729,18 @@ html body .reps.r8 .stp .in{width:56px;max-width:56px}
 html body .reps.r8 .rep .stp{width:auto;flex:none}
 html body .s400>label{flex-direction:column;align-items:flex-start;gap:2px}
 html body .s400 .altann{flex-basis:100%;text-align:left}
+
+/* bouton de séance lisible : piste plus grande + « S5 » + « Changer ▾ » ; bande orange quand on regarde une autre séance */
+html body header button.bseance.eps-se{flex-direction:column;justify-content:center;gap:2px;height:auto;min-height:60px;padding:4px 8px 5px;font-style:normal}
+html body header button.bseance .eps-se-mini{width:44px;height:26px}
+html body header button.bseance .eps-se-txt{display:flex;flex-direction:column;align-items:center;gap:2px;line-height:1}
+html body header button.bseance .se-l1{font-size:15px;font-style:italic}
+html body header button.bseance .se-l2{display:inline-block!important;font-size:12px;font-style:normal;font-weight:800;background:currentColor;border-radius:7px;padding:2px 6px}
+html body header button.bseance .se-l2,html body header button.bseance .se-l2 span{color:#fff!important;-webkit-text-fill-color:#fff}
+html body header button.bseance .se-l2 span{display:inline!important}
+.se-ailleurs{position:sticky;top:var(--hh,0px);z-index:15;display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;background:#c2410c;color:#fff;border-radius:12px;padding:8px 10px;margin:0 0 10px;font-size:16px}
+.se-ailleurs button[data-act="seJour"]{margin-left:auto;min-height:44px;border:0;border-radius:10px;background:#fff;color:#7c2d12;font:inherit;font-weight:800;font-size:15px;padding:0 12px;cursor:pointer}
+.se-ailleurs .lnk{color:#fff;flex-basis:100%;text-align:left;font-size:14px}
+body.eps-demo-actif #eps-version{top:auto!important;bottom:calc(env(safe-area-inset-bottom,0px) + 74px)!important}
+html body header button.bseance .se-l2{background:var(--tartan)}html body header button.bseance.sent .se-l2{background:var(--acc2)}
+html body header button.bseance .eps-se-txt .se-l1{display:block!important}

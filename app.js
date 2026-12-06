@@ -304,6 +304,7 @@ const TI={seance:SV('<path d="M4 17c0-6 3-10 8-10s8 4 8 10"/><path d="M8 17c0-3.
  envoi:'<i class="ti-emoji" aria-hidden="true">📤</i>',groupe:SV('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.1-6 6.5-6s5.9 2.4 6.5 6"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 14c2.7.2 4.4 2.3 5 5"/>')};
 
 /* ---------- Affichage ---------- */
+let SJ=null,SJ_B=null,SJ_CY=null;
 function render(){
   const b=G;document.body.dataset.cy=b?cyOf(b):'';document.body.classList.toggle('home',!b);
   document.querySelectorAll('header [data-need]').forEach(x=>x.hidden=!b);
@@ -315,7 +316,7 @@ function render(){
   const st0=sessState(b,V.sid),ne0=nonEnvoyees();
   $('#seances').hidden=true;const bs=$('#btnSeance');bs.hidden=!b.runners.length;
   /* v6.11 : bouton « piste » : le coureur (point jaune) est placé selon la séance choisie / nombre de séances */
-  bs.className='bseance '+(st0||'');EPSSeances.bouton(bs,{cle:'demi-fond-eleves:seance',rang:L.findIndex(s=>s.id===V.sid),total:L.length,texte:`${SBY[V.sid].n} <span aria-hidden="true">▾</span>`});
+  bs.className='bseance '+(st0||'');EPSSeances.bouton(bs,{cle:'demi-fond-eleves:seance',rang:L.findIndex(s=>s.id===V.sid),total:L.length,texte:`<span class="se-l1">${SBY[V.sid].n}</span><span class="se-l2">Changer <span aria-hidden="true">▾</span></span>`});
   if(ne0.length)bs.insertAdjacentHTML('beforeend','<i class="pt" aria-label="séance à envoyer"></i>');bs.setAttribute('aria-label','Séance '+SBY[V.sid].n+' sur '+L.length+' : changer de séance');
   const ne=nonEnvoyees();
   const O=[['seance','Séance'],['moi','Moi'],['chrono','Chrono'],['groupe','Groupe'],['envoi','Envoyer']];
@@ -324,7 +325,10 @@ function render(){
   $('#onglets').hidden=!b.runners.length;
   const views={seance:sessView,moi:()=>{V.v='prog';const a=progView();V.v='cibles';return a+ciblesView()+conseilsView()},chrono:chronoView,envoi:vEnvoi,groupe:vGroupe};
   const rappel=ne.length&&!['envoi','groupe','seance'].includes(V.tab)&&!(ne.length===1&&ne[0].id===V.sid&&V.tab==='seance')?`<button class="nonenvoye ne1" data-tab="envoi"><span>⚠ ${ne.map(s=>s.n).join(', ')} pas encore envoyée${ne.length>1?'s':''}</span><b>Envoyer ›</b></button>`:'';
-  $('#main').innerHTML=icons((DEMO?bandeauDemo():'')+rappel+(['seance','groupe'].includes(V.tab)?horsListe():'')+(views[V.tab]||sessView)());
+  /* v-nav : séance proposée à l'ouverture du groupe ; si on en regarde une autre, bande orange « Revenir à … » */
+  if(SJ_B!==b||SJ_CY!==b.cy){SJ=V.sid;SJ_B=b;SJ_CY=b.cy}
+  const ailleurs=V.tab==='seance'&&SJ&&V.sid!==SJ&&SBY[SJ]?`<div class="se-ailleurs" role="status"><span>👀 Tu regardes la <b>${SBY[V.sid].n}</b></span><button type="button" data-act="seJour">↩ Revenir à la ${SBY[SJ].n}</button><button type="button" class="lnk" data-act="seIci">C’est la bonne séance</button></div>`:'';
+  $('#main').innerHTML=icons((DEMO?bandeauDemo():'')+ailleurs+rappel+(['seance','groupe'].includes(V.tab)?horsListe():'')+(views[V.tab]||sessView)());
   document.documentElement.style.setProperty('--hh',$('header').offsetHeight+'px');
   try{sbarTitres()}catch(e){}
 }
@@ -505,6 +509,8 @@ document.addEventListener('click',async e=>{
     case 'chgo':return SIFDEM(()=>{beep(700,60);chStart()});
     case 'chpause':{const r=CH.run;if(!r)return;if(r.paused){r.end=Date.now()+r.left*1000;r.paused=false}else r.paused=true;chSave();return render()}
     case 'chstop':chStop();return render();
+    case 'seJour':V.sid=SJ;render();window.scrollTo(0,0);return;
+    case 'seIci':SJ=V.sid;return render();
     case 'seances':{const LS=curSessOf(G);return modal(`<h2>Changer de séance</h2><p class="muted small">${CYC[G.cy].label} · ✓ envoyée · ! à envoyer</p>${EPSSeances.piste({rang:LS.findIndex(x=>x.id===V.sid),seances:LS.map(x=>({id:x.id,n:x.n,etat:sessState(G,x.id)})),centre:SBY[V.sid].n+' / '+LS.length})}<div class="sgrid">${curSessOf(G).map(x=>{const st=sessState(G,x.id);
       return `<button class="sbtn ${st} ${x.id===V.sid?'ici':''}" data-sess="${x.id}"><b>${x.n}</b><span>${esc(x.t)}</span><i>${st==='sent'?'✓ envoyée':st==='resend'?'! modifiée : renvoyer':st==='wip'?'! à envoyer':x.id===V.sid?'aujourd’hui':''}</i></button>`}).join('')}</div><div class="row"><button class="btn" data-act="closem">Fermer</button></div>`)}
     case 'onetog':DB.opts.one=!oneMode();ecrireRoot();return keepScroll(render);

@@ -663,13 +663,15 @@ function xcAff(){const v=xcVal(),m=Math.floor(v/60),sec=v-m*60;const t=m+':'+(se
   /* v6.7 : état visible (en marche / en pause / à zéro) ; le bouton n'est réécrit que si l'état change,
      jamais toutes les 100 ms (sinon un appui pendant la réécriture pouvait être perdu) */
   const e=XC.run?'marche':(XC.acc?'pause':'zero'),lb=XC.run?'Pause':(XC.acc?'Reprendre':'Démarrer');
-  document.querySelectorAll('.xchr').forEach(c=>{c.classList.toggle('marche',e==='marche');c.classList.toggle('pause',e==='pause');if(c.classList.contains('flotte'))c.classList.toggle('plein',!!XC.plein)});
+  document.querySelectorAll('.xchr').forEach(c=>{c.classList.toggle('marche',e==='marche');c.classList.toggle('pause',e==='pause');if(c.classList.contains('flotte')){c.classList.toggle('plein',!!XC.plein);c.classList.toggle('ouvert',!!XC.ouvert)}});
   document.body.classList.toggle('xc-plein',!!XC.plein&&!!document.querySelector('.xchr.flotte'));
   document.querySelectorAll('[data-xc="go"]').forEach(b=>{if(b.dataset.e===e)return;b.dataset.e=e;
     if(b.closest('.flotte')){b.innerHTML=XC.run?XC_ICO.pause:XC_ICO.play;b.title=lb;b.setAttribute('aria-label',lb+' le chronomètre')}else b.textContent=lb});
   document.querySelectorAll('[data-xc="r"]').forEach(b=>{b.disabled=e==='zero'})}
 function xcAct(a){if(a==='go'){if(XC.run){XC.acc=xcVal();XC.run=false;clearInterval(XC.h)}else{XC.t0=Date.now();XC.run=true;clearInterval(XC.h);XC.h=setInterval(xcAff,100)}xcGarder()}
   if(a==='r'){XC.run=false;XC.acc=0;clearInterval(XC.h);xcGarder()}
+  /* v6.42 : réduit en petite horloge en bas à gauche ; on la touche pour ouvrir le chrono */
+  if(a==='ouvre')XC.ouvert=true;if(a==='ferme')XC.ouvert=false;
   if(a==='plein')return xcPlein(true);if(a==='min')return xcPlein(false);xcAff()}
 /* v6.9 : le chrono survit à un rechargement de la page ou à la fermeture de l'onglet (état gardé sur l'appareil,
    calé sur l'heure réelle ; ignoré au-delà de 4 h). Clé préfixée : toutes les applis partagent le même stockage. */

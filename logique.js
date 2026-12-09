@@ -37,15 +37,18 @@ function vmaOf(run,sid){
     const vt2=testVma(se.s2&&se.s2.ts),v3=se.s3&&c3dist(se.s3.c3);if(i>=3&&v3)return v3/50;
     /* v1.4 : pas de 3’ en S3 (absent) → le dernier 3’ couru avant la séance (S4, S5…), avant toute estimation par le test : tout le monde a une vitesse sur 3’ mesurée de la même façon */
     if(i>=4)for(let k=i-1;k>=3;k--){const x=se[L[k].id],dd=x&&c3dist(x.c3);if(dd)return dd/50}
+    /* v1.5 : carnet sans 3’ (groupe recréé sur un autre téléphone…) → la vitesse sur 3’ que la tablette du prof connaît, reçue avec le QR du jour */
+    const vp=run.vp&&num(run.vp.v);if(i>=3&&vp)return vp;
     /* v5.3 : en S3 (premier 3' couru), vitesse sur 3' estimée = VMA du 36"/24" × 1,07 (un 3' à fond se court vers 105-110 % de la VMA) ; en S2, inchangé */
     if(i===2&&vt2)return vt2*1.07;if(i>=1&&vt2)return vt2/VMA_3;
     /* v6.21 : ni test ni 3’ précédent → le 3’ couru plus tôt dans la séance du jour (ex. S4 : le 3’ avant les 400 m + 200 m) */
     const vj3=i>=2&&se[sid]&&c3dist(se[sid].c3);if(vj3)return vj3/50;
+    if(vp)return vp;
     const v2=se.s2&&c3dist(se.s2.t3m);if(i>=1&&v2)return v2/50;   /* anciens carnets : test de 3’ en S2 */
     const al=se.s1&&se.s1.al;const v1=al?(al[3]&&num(al[3].re)!=null?num(al[3].re):(al[2]?num(al[2].re):null)):null;   /* v4.3 : 3 allures, « à fond » = 3e */return v1||num(run.vmaManuelle)||null}
   /* Terminale : test 36"/24" en T2, re-test en T5 (anciens carnets : T6) */
   const vt=testVma(se.t2&&se.t2.ts),v5=testVma(se.t5&&se.t5.rt),v6=testVma(se.t6&&se.t6.rt);
-  if(i>=4&&v5)return v5;if(i>=5&&v6)return v6;return vt||num(run.vmaManuelle)||null;
+  if(i>=4&&v5)return v5;if(i>=5&&v6)return v6;return vt||(run.vp&&num(run.vp.v))||num(run.vmaManuelle)||null;   /* v1.5 : carnet sans test → VMA transmise par le prof */
 }
 /* v1.4 : d'où vient la vitesse de référence (affichée à côté du chiffre, pour que chacun comprenne pourquoi la sienne diffère) */
 function vSrc(run,sid){
@@ -54,12 +57,14 @@ function vSrc(run,sid){
   if(cy==='S'){if(i>=6&&se.s6&&c3dist(se.s6.c3))return 'ton 3’ de S6';
     if(i>=3&&se.s3&&c3dist(se.s3.c3))return 'ton 3’ de S3';
     if(i>=4)for(let k=i-1;k>=3;k--){const x=se[L[k].id];if(x&&c3dist(x.c3))return 'ton 3’ de '+nm(k)}
+    if(i>=3&&run.vp&&num(run.vp.v))return 'transmise par le prof';
     const vt2=testVma(se.s2&&se.s2.ts);if(i>=1&&vt2)return 'estimée avec ton test 36"/24"';
     if(i>=2&&se[sid]&&c3dist(se[sid].c3))return 'ton 3’ d’aujourd’hui';
+    if(run.vp&&num(run.vp.v))return 'transmise par le prof';
     if(i>=1&&se.s2&&c3dist(se.s2.t3m))return 'ton 3’ de S2';
     if(se.s1&&se.s1.al)return 'ton 3’ à fond de S1';return 'réglée par le prof'}
   if(i>=4&&testVma(se.t5&&se.t5.rt))return 'ton re-test de T5';if(i>=5&&testVma(se.t6&&se.t6.rt))return 'ton re-test de T6';
-  if(testVma(se.t2&&se.t2.ts))return 'ton test 36"/24" de T2';return 'réglée par le prof'}
+  if(testVma(se.t2&&se.t2.ts))return 'ton test 36"/24" de T2';if(run.vp&&num(run.vp.v))return 'transmise par le prof';return 'réglée par le prof'}
 function testVma(a){if(!a)return null;const v=a.map(num).filter(x=>x!=null);return v.length>=6?v.reduce((s,x)=>s+x,0)/v.length:null}
 function lastNum(a){if(!a)return null;const v=a.map(num).filter(x=>x!=null);return v.length?v[v.length-1]:null}
 function c3dist(c){if(!c)return null;return tp(c.ft,c.fp)}

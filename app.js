@@ -257,10 +257,12 @@ function scannerQR(onObj,titre,aide,errDec){let P={tag:null,n:0,parts:{}},fin=nu
       const got=Object.keys(P.parts).length;if(got<P.n)return got+' / '+P.n+' morceaux…';let s='';for(let i=1;i<=P.n;i++)s+=P.parts[i];t=s}
     let o;try{o=await DFQR.decoder(t)}catch(e){throw new Error(errDec||e.message)}const msg=await onObj(o);beep();setTimeout(()=>{fin&&fin()},700);return msg},{continu:true,titre,aide});
 }
+/* v1.5 : vitesses sur 3’ envoyées par le prof (« rang:vitesse×10 » séparés par des points) → {« Prénom NOM »: vitesse} */
+function vrDe(o){if(!o.vr||!o.l)return null;const m={};String(o.vr).split('.').forEach(x=>{const [i,v]=x.split(':').map(Number);if(o.l[i]&&v>0)m[o.l[i]]=v/10});return Object.keys(m).length?m:null}
 function recevoirClasse(o){
   if(o.t!=='C')throw new Error('Ce n’est pas le QR de la classe.');
   const av=ROOT.classes[o.c]||{}; /* 09/12/2026 : un QR relayé sans liste garde la liste déjà connue */
-  const cfg={classe:o.c,cy:o.y==='T'?'T':(o.y?'S':(av.cy||'S')),eleves:o.l||av.eleves||[],lien:o.u||av.lien||'',k:o.k||av.k||'',rc:o.rc||av.rc||null};
+  const cfg={classe:o.c,cy:o.y==='T'?'T':(o.y?'S':(av.cy||'S')),eleves:o.l||av.eleves||[],lien:o.u||av.lien||'',k:o.k||av.k||'',rc:o.rc||av.rc||null,vr:vrDe(o)||av.vr||null};
   if(window.EPSCode)EPSCode.memoriserCle(o.c,o.cc);
   if(window.EPSCode&&EPSCode.appliquerJour&&o.cj)EPSCode.appliquerJour(o.c,o.cj); // QR du jour : ouvre la séance sans taper le code
   ROOT.classes[o.c]=cfg;ROOT.active=o.c;ecrireRoot();       /* les autres groupes de la classe recevront la nouvelle liste à leur ouverture */
@@ -307,7 +309,7 @@ const TI={seance:SV('<path d="M4 17c0-6 3-10 8-10s8 4 8 10"/><path d="M8 17c0-3.
 /* ---------- Affichage ---------- */
 let SJ=null,SJ_B=null,SJ_CY=null;
 function render(){
-  const b=G;document.body.dataset.cy=b?cyOf(b):'';document.body.classList.toggle('home',!b);
+  const b=G;if(b){const vr=(ROOT.classes[b.classe]||{}).vr;(b.runners||[]).forEach(r=>{const v=vr&&vr[r.full];if(v)r.vp={v};else delete r.vp})}document.body.dataset.cy=b?cyOf(b):'';document.body.classList.toggle('home',!b);
   document.querySelectorAll('header [data-need]').forEach(x=>x.hidden=!b);
   if(!b){$('#sous').textContent='Choisis ton groupe';$('#seances').hidden=true;$('#btnSeance').hidden=true;$('#onglets').hidden=true;$('#main').innerHTML=icons(vChoix());return}
   if(!b.runners.length)V.tab='groupe';const L=curSessOf(b);if(!V.sid||!L.some(s=>s.id===V.sid))V.sid=L[0].id;

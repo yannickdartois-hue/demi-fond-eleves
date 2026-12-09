@@ -161,12 +161,15 @@ function explBloc(b,s,run,d,v){
   const vMes=vmaOf(run,s.id),mod=vjOf(d)!=null&&vMes!=null&&Math.abs(vjOf(d)-vMes)>0.05;
   const st=stp('vj',d,{step:VJ_PAS,min:VJ_MIN,max:VJ_MAX,start:vMes?R(vMes*2)/2:12,ph:vMes?fV(vMes):'',cls:'vjx'+(mod?' modin':'')});
   const note=mod?`<span class="exm">⚠ mesurée : ${fV(vMes)} <button type="button" class="lnk small" data-set="vj" data-v="">↺ la reprendre</button></span>`:'';
+  /* v1.4 : la vitesse s'affiche en clair (plus de case grise qui paraît vide), avec d'où elle vient ; « modifier » ouvre les boutons + et − */
+  const ed=V.vjEd===s.id+'|'+(V.ri||0);
+  const vaff=ed?st:`<b class="vjv">${fV(v)}</b> <span class="vjs">(${mod?'réglée à la main':esc(vSrc(run,s.id))})</span> <button type="button" class="lnk small" data-act="vjed">modifier</button>`;
   const sp=it=>f1(v*it.pct/100),cl=it=>calcLink(it.mode==='dur'?{pct:it.pct,mode:'dur',sec:it.sec}:{pct:it.pct,mode:'dist',dist:it.dist});
   const fin=it=>it.mode==='dist'?`le ${M?'marcher':'courir'} en <b>${it.res}</b>`:`${it.verbe} <b>${it.res}</b>`;
   if(I.length===1){const it=I[0];return `<div class="expl"><p>Tu ${VB} <b>${it.q}</b> à <b>${it.pct} %</b> de ${REF}${rs(it)}.</p>
-    <p class="exv">${LAB} ${st} km/h${it.pct===100?'':` → <b>${sp(it)} km/h</b>`}${note}</p>
+    <p class="exv">${LAB} : ${ed?vaff+' km/h':vaff.replace('</b>',' km/h</b>')}${it.pct===100?'':` → <b>${sp(it)} km/h</b>`}${note}</p>
     <p class="exr">Tu dois donc ${fin(it)}${it.plus?` <span class="muted">(${it.plus})</span>`:''}.${cl(it)}</p></div>`}
-  return `<div class="expl"><p class="exv">${LAB} ${st} km/h${note}</p>${I.map(it=>`<p>• <b>${it.q}</b> à <b>${it.pct} %</b>${rs(it)} = ${sp(it)} km/h → ${fin(it)}${it.plus?` <span class="muted">(${it.plus})</span>`:''}${cl(it)}</p>`).join('')}</div>`}
+  return `<div class="expl"><p class="exv">${LAB} : ${ed?vaff+' km/h':vaff.replace('</b>',' km/h</b>')}${note}</p>${I.map(it=>`<p>• <b>${it.q}</b> à <b>${it.pct} %</b>${rs(it)} = ${sp(it)} km/h → ${fin(it)}${it.plus?` <span class="muted">(${it.plus})</span>`:''}${cl(it)}</p>`).join('')}</div>`}
 const avecExpl=(h,b,s,run,d,v)=>{const e=explBloc(b,s,run,d,v);return e?h.replace('</h3>','</h3>'+e):h};
 
 /* ---------- carte « Mes objectifs du jour » ---------- */
@@ -437,6 +440,7 @@ function blockView(b,s,run,d,vma){
      ${prud?`<p class="vw">⚠ Projet prudent : il ne comptera pas comme tenu. Vise au moins ${mini} m (95 % de ${prev?'ta dernière distance':T?'ta distance à 110 % de ta VMA':'ta vitesse sur 3’'}).</p>`:''}${pronoField(s,b,d)}<p class="muted small">Je place mon plot à cette distance <b>avant</b> la ligne d’arrivée.${prev?' Dernière distance réalisée : '+prev+' m.':''}${calcLink({pct:R(k*100),mode:'dur',sec:90})}</p>
      <p class="small"><b>Au coup de sifflet, j’étais :</b></p>${segv(a1+'.sd',d,[['av','avant la ligne'],['ap','après la ligne']])}
      <label>à combien de mètres de la ligne ? ${stp(a1+'.mg',d,{min:0,max:200,start:0,chk:CHK.mg})}</label>
+     ${e!=null&&Math.abs(e)>15?`<div class="horsz"><p class="small"><b>Hors zone :</b> note la distance que tu as <b>réellement</b> parcourue (tours × 200 m + plot d’arrêt). Elle sert de départ à ton prochain projet.</p><label>Distance réellement parcourue (m) ${stp(a1+'.dr',d,{step:5,min:50,max:900,start:R(num(p.proj)+e)||300,ph:String(R(num(p.proj)+e)||'')})}</label></div>`:''}
      <div class="outs">${out('Zone',z?z[1]+(T?' · '+String(z[0]).replace('.',',')+' pt':''):'–','hi')}${out('Distance réalisée',fM(real))}${out('Projet',z?((T?z[0]>=3:z[0]>=2)?(prud?'tenu, mais trop prudent : ne compte pas':'✓ tenu'):'✗'):'–')}</div>
      ${zstrip(T)}</section>`}
   if(ty==='txt')return `<section class="card"><h3>${esc(a2)} ${who('R')}</h3>${txt(a1,d)}</section>`;
@@ -546,7 +550,7 @@ function blockView(b,s,run,d,vma){
     return `<section class="card"><h3>${esc(a2)} ${who('C')}</h3>${prog}<p class="muted small">${isM(run)?`Toujours un pied au sol. Récupération : ${esc(a3[0][2]||'1’30')} de marche lente entre deux. Temps prévu calculé avec ta vitesse de marche.`:`En alternance dans le binôme : la course de l’un est la récupération de l’autre. Temps prévu calculé avec ${s.id[0]==='s'?'ta vitesse sur 3’ (ou ta VMA estimée, quand c’est indiqué)':'ta VMA'}.`}</p>
      ${a3.map((r,i)=>{const pv=prevu(r[0],pctRow(r),vma);const t=parseT(rows[i]&&rows[i].tr);const ok=t!=null&&pv?Math.abs(t-pv)<=2:null;
       return `<div class="srow s400${alt&&fait(i)?' fait':''}"><b class="sl">${i+1}. ${r[0]} m ${alt&&fait(i)?'<span class="tag okt">✓ faite</span>':''} ${okb(ok)}</b>${pv?`<div class="cible400"><span>À faire en</span><b>${fT(pv)}</b></div>`:''}
-       <label>Réalisé ${tstp(`${a1}.${i}.tr`,d,{min:10,max:300,start:pv?R(pv):60,chk:pv?near(pv,0.2):null,peu:1})}</label>${t!=null&&pv?`<span class="small ${ok?'ok':'ko'}">${t-pv>=0?'+':'−'}${R(Math.abs(t-pv))} s</span>`:''}
+       <label>Réalisé ${tstp(`${a1}.${i}.tr`,d,{min:10,max:isM(run)?1200:Math.max(300,pv?R(pv*2):0),start:pv?R(pv):60,chk:pv?near(pv,0.2):null,peu:1})}</label>${t!=null&&pv?`<span class="small ${ok?'ok':'ko'}">${t-pv>=0?'+':'−'}${R(Math.abs(t-pv))} s</span>`:''}
        ${alt?(fait(i)?`<button type="button" class="lnk small altann" data-tfoff="${a1}.${i}">annuler « faite »</button>`:'')+(fait(i)?'':`<button type="button" class="alt-sw t${COUL[nx]||'a'}" data-tourn="${nx}" data-tf="${a1}.${i}">✓ Faite · au tour de ${esc(ot.prenom)} ▶</button>`):''}</div>`}).join('')}</section>`}
   if(ty==='ra2'){const c=vma?R(dist(a2,vma*a1/100)/10)*10:null;
     return `<section class="card"><h3>Récupération active ${fT(a2)} à ${a1} % ${who('C')}</h3><div class="outs">${out('Distance à réaliser',c?c+' m · '+piste(c):'?','hi')}</div>${calcLink({pct:a1,mode:'dur',sec:a2})}

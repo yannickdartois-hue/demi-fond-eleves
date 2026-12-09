@@ -515,6 +515,7 @@ document.addEventListener('click',async e=>{
     case 'seances':{const LS=curSessOf(G);return modal(`<h2>Changer de séance</h2><p class="muted small">${CYC[G.cy].label} · ✓ envoyée · ! à envoyer</p>${EPSSeances.piste({rang:LS.findIndex(x=>x.id===V.sid),seances:LS.map(x=>({id:x.id,n:x.n,etat:sessState(G,x.id)})),centre:SBY[V.sid].n+' / '+LS.length})}<div class="sgrid">${curSessOf(G).map(x=>{const st=sessState(G,x.id);
       return `<button class="sbtn ${st} ${x.id===V.sid?'ici':''}" data-sess="${x.id}"><b>${x.n}</b><span>${esc(x.t)}</span><i>${st==='sent'?'✓ envoyée':st==='resend'?'! modifiée : renvoyer':st==='wip'?'! à envoyer':x.id===V.sid?'aujourd’hui':''}</i></button>`}).join('')}</div><div class="row"><button class="btn" data-act="closem">Fermer</button></div>`)}
     case 'onetog':DB.opts.one=!oneMode();ecrireRoot();return keepScroll(render);
+    case 'vjed':V.vjEd=V.sid+'|'+(V.ri||0);return keepScroll(render);
     case 'presopen':V.presOpen=true;return keepScroll(render);
     case 'presclose':V.presOpen=false;return keepScroll(render);
     case 'chcoach':return coachModal();

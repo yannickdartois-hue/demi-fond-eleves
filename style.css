@@ -775,3 +775,6 @@ html body .xchr.flotte.pause:not(.ouvert):not(.plein) .xc-pas .xchr-t{color:#b45
 html body .xchr.flotte.ouvert:not(.plein) .xc-ferme{display:grid;place-items:center;position:absolute;top:-18px;right:-14px;width:44px;height:44px;border:0;border-radius:50%;background:#fff;color:#1c2128;font:800 26px/1 system-ui;box-shadow:0 2px 8px rgba(0,0,0,.3);cursor:pointer;z-index:2}
 body:has(.xchr.flotte:not(.ouvert):not(.plein)) .xchr-place{height:72px}
 body:has(.xchr.flotte:not(.ouvert):not(.plein)) #toast{bottom:calc(150px + env(safe-area-inset-bottom,0px))}
+/* v1.4 : vitesse de référence en clair + provenance ; 1'30 hors zone : distance réelle */
+.expl .vjv{font-family:Archivo,sans-serif;font-size:20px}.expl .vjs{color:var(--muted);font-size:15px}
+.horsz{margin:8px 0;padding:8px 10px;border:2px solid #b45309;border-radius:12px;background:#fff7ed}.horsz p{margin:0 0 6px}

@@ -259,7 +259,8 @@ function scannerQR(onObj,titre,aide,errDec){let P={tag:null,n:0,parts:{}},fin=nu
 }
 function recevoirClasse(o){
   if(o.t!=='C')throw new Error('Ce n’est pas le QR de la classe.');
-  const cfg={classe:o.c,cy:o.y==='T'?'T':'S',eleves:o.l||[],lien:o.u||'',k:o.k||'',rc:o.rc||null};
+  const av=ROOT.classes[o.c]||{}; /* 09/12/2026 : un QR relayé sans liste garde la liste déjà connue */
+  const cfg={classe:o.c,cy:o.y==='T'?'T':(o.y?'S':(av.cy||'S')),eleves:o.l||av.eleves||[],lien:o.u||av.lien||'',k:o.k||av.k||'',rc:o.rc||av.rc||null};
   if(window.EPSCode)EPSCode.memoriserCle(o.c,o.cc);
   if(window.EPSCode&&EPSCode.appliquerJour&&o.cj)EPSCode.appliquerJour(o.c,o.cj); // QR du jour : ouvre la séance sans taper le code
   ROOT.classes[o.c]=cfg;ROOT.active=o.c;ecrireRoot();       /* les autres groupes de la classe recevront la nouvelle liste à leur ouverture */
@@ -631,7 +632,7 @@ function chOuvrir(){V.tab='chrono'}
 /* Séance du jour (eps-code.js v2, commun) : la saisie ne s’ouvre qu’en cours, en scannant le QR du jour du professeur (2 h). Aucun code à taper. */
 /* v6.29 : un groupe sans classe, ou dont la classe est écrite autrement (« tg3 »), prend celle du QR du jour */
 function classeQR(o){if(!G||DEMO||!o||o.t!=='C'||!o.c||G.classe===o.c)return;const n=c=>String(c||'').toUpperCase().replace(/\s+/g,'');if(!G.classe||n(G.classe)===n(o.c)){G.classe=o.c;save()}}
-if(window.EPSCode)EPSCode.eleve({app:'dfe',classe:()=>G?(G.classe||'—'):'',seance:()=>G?String(V.sid||''):'',seances:()=>G?sessOf(G.cy).map(s=>s.id):[],nom:s=>(SBY[s]||{n:s}).n,
+if(window.EPSCode)EPSCode.eleve({qrRelai:async o=>DFQR.svgQR(await DFQR.encoder(o)),app:'dfe',classe:()=>G?(G.classe||'—'):'',seance:()=>G?String(V.sid||''):'',seances:()=>G?sessOf(G.cy).map(s=>s.id):[],nom:s=>(SBY[s]||{n:s}).n,
   ouvrir:s=>{if(!G)return;V.sid=s;V.tab='seance';V.ri=0;V.cur=0;V.ph='piste';V.presOpen=false;G.jours=G.jours||{};G.jours[today()]=s;save();render()},
   cleObligatoire:true,qrApp:'DFE',scanner:v=>scannerQR(async o=>{classeQR(o);await v(o);return recevoirClasse(o)},'QR du jour','Scanne le QR affiché par le professeur : la séance s’ouvre.','Ce QR n’est pas un QR de cette appli. Demande le QR du jour à ton professeur.'),
   actif:()=>!!G&&['seance','moi','chrono'].includes(V.tab),libreSel:'[data-tab],[data-ph],[data-ri],[data-sess],[data-cur],[data-calc]',libre:['calc','closem','qrnav','qrp'],demo:()=>DEMO});

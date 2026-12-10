@@ -275,7 +275,7 @@ function sessView(){
   const calcAvant=!M&&OBJ_OUVERTS.includes(s.id)&&vma;
   const pres1F=!V.presOpen&&b.runners.length>1&&b.runners.every(r=>!((r.seances&&r.seances[s.id]||{}).st))&&!co.need&&!co.rep&&co.n;
   if(ph==='fin')return (pres1F?head.replace(presView(b,s.id),presUne(b,s.id,run,co)):head)+phases+`<section class="card thin"><p class="small"><b>Après les étirements, 5 minutes :</b> chacun remplit son bilan, puis le binôme envoie la séance.</p></section>
-  ${stepsBar(s,d)}${blocs.map(B=>stepWrap(withHelp(avecExpl(blockView(B,s,run,d,vma),B,s,run,d,vma),B[0],B,s),B,s,d)).join('')}
+  ${stepsBar(s,d)}${afPlace(s,d,run)}${blocs.map(B=>stepWrap(withHelp(avecExpl(blockView(B,s,run,d,vma),B,s,run,d,vma),B[0],B,s),B,s,d)).join('')}
   ${stepWrap(withHelp(bilanView(s,run,d,t,n,vma),'bilan',[],s),['bilan'],s,d)}`+qrBtn;
   const obj=M?'':objCard(s,run,d,vMes,vma);
   /* v6.34 : présence et coach sur une seule ligne repliée quand tout est normal */
@@ -288,7 +288,7 @@ function sessView(){
   ${d.ad?`<section class="card thin adapt"><p><b>Pratique adaptée</b> (avis médical, asthme, reprise…) : tu peux alterner course et marche, par exemple 1’ de course et 30" de marche. Ton but : la régularité, pas la distance. Tolérances élargies : 3’ à 20 m, 1’30 en zone 2, temps à 4 s.</p></section>`:''}
   ${M?SECU_M:''}
   ${calcAvant?obj:''}
-  ${stepsBar(s,d)}
+  ${stepsBar(s,d)}${afPlace(s,d,run)}
   ${blocs.map(B=>{const ens=ENSEMBLE.includes(B[0])&&b.runners.length>1;const bin=BINOME.includes(B[0])&&b.runners.length>1;
     const h=ens?ensembleView(B,s,b):bin?withHelp(avecExpl(blockView(B,s,b.runners[0],sd(b.runners[0],s.id),vma),B,s,b.runners[0],sd(b.runners[0],s.id),vma),B[0],B,s).replace(/data-(p|stp|set|tog)="/g,'data-rn="0" data-bin="1" data-$1="'):withHelp(avecExpl(blockView(B,s,run,d,vma),B,s,run,d,vma),B[0],B,s);return stepWrap(decorate(h,B,s,d,b,ri,ens),B,s,d)}).join('')}
   ${b.runners.length>1?`<style>body{background:var(--run-${COUL[ri]||'a'})!important}</style>`:''}
@@ -314,6 +314,13 @@ const FIN=['txt','pf','pfT','situe','rep','pe','pfin','afl1','afl1T','ec2','vup'
 const phaseOf=B=>FIN.includes(B[0])?'fin':'piste';
 function stepList(s,ph){ph=ph||(V.ph==='fin'?'fin':'piste');const L=s.blocks.map(bk).filter(B=>!RESULT.includes(B[0])&&phaseOf(B)===ph);return ph==='fin'?L.concat([['bilan']]):L}
 const oneMode=()=>DB.opts.one!=null?DB.opts.one:window.innerWidth<600;
+/* v1.6 : ligne « ▶ À faire » (module commun eps-cours.js) — première étape non remplie ; le titre est lu dans sa carte après l'affichage */
+function afPlace(s,d,run){if(!window.EPSCours)return '';const L=stepList(s),i=L.findIndex(B=>!stepDone(B,d));
+  if(i<0)return EPSCours.aFaire(run.prenom,V.ph==='fin'?'tout est rempli : touche « Envoyer la séance au prof » en bas':'piste terminée : passe à « Fin de séance · 5 min »');
+  return EPSCours.aFaire(run.prenom,'Étape '+(i+1)).replace('<p class="epsc-afaire"','<p class="epsc-afaire" id="epsc-af" data-i="'+i+'"')}
+function afMaj(){const p=document.getElementById('epsc-af');if(!p)return;const i=p.dataset.i,st=document.getElementById('st-'+i);let t='';
+  if(st){const h=st.querySelector('h3')||st.querySelector('.pliet');if(h){const c=h.cloneNode(true);c.querySelectorAll('.stepn,.who,.stepok').forEach(z=>z.remove());t=c.textContent.replace(/\s+/g,' ').trim()}}
+  if(t){const b=p.querySelector('b');p.textContent='';if(b)p.appendChild(b);p.append(' Étape '+(+i+1)+' · '+t)}}
 function stepsBar(s,d){const L=stepList(s);const n=L.filter(B=>stepDone(B,d)).length;const one=oneMode();if(V.cur==null||V.cur>=L.length)V.cur=0;
   /* charte (03/12/2026) : barre compacte, une rangée de 36 px : fait = vert ✓, en cours = bleu nuit + titre, à faire = blanc */
   const cur=one?V.cur:L.findIndex(B=>!stepDone(B,d));

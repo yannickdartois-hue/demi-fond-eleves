@@ -81,7 +81,7 @@ async function enregistrer(){
   Object.assign(g,{classe:G.classe,cy:G.cy,noms:nomsGroupe(G.runners,G.cfg),iv:b64(iv),data:b64(ct),vu:Date.now(),nonEnv:nonEnvoyees().map(s=>s.n)});delete g.clair;
   const k=G.cfg&&G.cfg.k;if(k&&g.pkk!==k){try{g.pk=await pourProf(CLEF,k);g.pkk=k}catch(e){}}
   if(k&&CODEMEM&&g.ckk!==k){try{g.ck=await pourProfOctets(new TextEncoder().encode(CODEMEM),k);g.ckk=k}catch(e){}}
-  ecrireRoot();
+  ecrireRoot();try{window.EPSCours&&EPSCours.enregistre()}catch(e){}
 }
 function vide(classe,cy){return {id:uid(),classe:classe||'',cy:cy||'S',runners:[],sent:{},mod:{},dates:{},envoi:{},jours:{},cfg:null}}
 function attacher(g){
@@ -334,7 +334,15 @@ function render(){
   $('#main').innerHTML=icons((DEMO?bandeauDemo():'')+ailleurs+rappel+(['seance','groupe'].includes(V.tab)?horsListe():'')+(views[V.tab]||sessView)());
   document.documentElement.style.setProperty('--hh',$('header').offsetHeight+'px');
   try{sbarTitres()}catch(e){}
+  try{afMaj()}catch(e){}
+  decouverteDF();
 }
+/* v1.6 : découverte guidée, une seule fois par téléphone (module commun eps-cours.js) */
+function decouverteDF(){if(DEMO||!window.EPSCours||!G||V.tab!=='seance')return;
+  EPSCours.decouverte({cle:'demi-fond-eleves:decouverte',ecrans:[
+   ['✏️ Qui court ?','Touche <b>ton prénom</b> en haut. Quand ton partenaire court, touche <b>« Passer aux saisies de … ▶ »</b> : chacun a ses saisies.'],
+   ['🔢 Les étapes','La barre en haut montre les étapes de la séance. La ligne <b>« ▶ À faire »</b> te dit toujours quoi faire maintenant.'],
+   ['📤 En fin de cours','Passe en <b>« Fin de séance · 5 min »</b>, remplis ton bilan, puis touche <b>« Envoyer la séance au prof »</b> et montre le QR. Tout est enregistré au fur et à mesure (<b>✓ Enregistré</b>).']]})}
 /* Plusieurs groupes sur le même appareil : une couleur différente par groupe (toujours la même pour un groupe donné) */
 const COUL_G=["#b91c1c", "#1d4ed8", "#6d28d9"];
 function coulG(id){const i=Object.keys(ROOT.groupes).sort().indexOf(id);return COUL_G[(i<0?0:i)%COUL_G.length]}

@@ -258,11 +258,16 @@ function scannerQR(onObj,titre,aide,errDec){let P={tag:null,n:0,parts:{}},fin=nu
     let o;try{o=await DFQR.decoder(t)}catch(e){throw new Error(errDec||e.message)}const msg=await onObj(o);beep();setTimeout(()=>{fin&&fin()},700);return msg},{continu:true,titre,aide});
 }
 /* v1.5 : vitesses sur 3’ envoyées par le prof (« rang:vitesse×10 » séparés par des points) → {« Prénom NOM »: vitesse} */
-function vrDe(o){if(!o.vr||!o.l)return null;const m={};String(o.vr).split('.').forEach(x=>{const [i,v]=x.split(':').map(Number);if(o.l[i]&&v>0)m[o.l[i]]=v/10});return Object.keys(m).length?m:null}
+/* 11/12/2026 : QR du cours léger (sans liste) : les rangs de vr/rc se lisent dans la liste déjà connue, seulement si elle est la même (lh) */
+function empListe(l){let s=0;(l||[]).join('|').split('').forEach(ch=>{s=(s*31+ch.charCodeAt(0))%2176782336});return (l||[]).length+'.'+s.toString(36)}
+function listeQR(o){if(o.l)return o.l;const av=(ROOT.classes[o.c]||{}).eleves||(G&&G.classe===o.c&&G.cfg&&G.cfg.eleves)||null;return av&&o.lh&&empListe(av)===o.lh?av:null}
+function vrDe(o){const l=listeQR(o);if(!o.vr||!l)return null;const m={};String(o.vr).split('.').forEach(x=>{const [i,v]=x.split(':').map(Number);if(l[i]&&v>0)m[l[i]]=v/10});return Object.keys(m).length?m:null}
 function recevoirClasse(o){
   if(o.t!=='C')throw new Error('Ce n’est pas le QR de la classe.');
-  const av=ROOT.classes[o.c]||{}; /* 09/12/2026 : un QR relayé sans liste garde la liste déjà connue */
-  const cfg={classe:o.c,cy:o.y==='T'?'T':(o.y?'S':(av.cy||'S')),eleves:o.l||av.eleves||[],lien:o.u||av.lien||'',k:o.k||av.k||'',rc:o.rc||av.rc||null,vr:vrDe(o)||av.vr||null};
+  const av=ROOT.classes[o.c]||(G&&G.classe===o.c&&G.cfg)||{}; /* 09/12/2026 : un QR relayé sans liste garde la liste déjà connue */
+  const rcOk=o.rc&&(o.l||listeQR(o));   /* 11/12/2026 : rangs de rc valables seulement avec la même liste */
+  const cfg={classe:o.c,cy:o.y==='T'?'T':(o.y?'S':(av.cy||'S')),eleves:o.l||av.eleves||[],lien:o.u||av.lien||'',k:o.k||av.k||'',rc:(rcOk?o.rc:null)||av.rc||null,vr:vrDe(o)||av.vr||null};
+  if(o.leg&&!cfg.eleves.length&&(!G||(G.runners.length&&G.classe&&G.classe!==o.c)))throw new Error('Ce QR ouvre la séance du jour. Pour créer ton groupe sur ce téléphone, demande au professeur le « QR d’inscription » (avec la liste de la classe).');
   if(window.EPSCode)EPSCode.memoriserCle(o.c,o.cc);
   if(window.EPSCode&&EPSCode.appliquerJour&&o.cj)EPSCode.appliquerJour(o.c,o.cj); // QR du jour : ouvre la séance sans taper le code
   ROOT.classes[o.c]=cfg;ROOT.active=o.c;ecrireRoot();       /* les autres groupes de la classe recevront la nouvelle liste à leur ouverture */
@@ -372,7 +377,7 @@ function vGroupe(){
     return `<select id="ge${i}" class="in sel"><option value="">${i===2?'— (si vous êtes 3) —':'— Choisir —'}</option>${hors?`<option selected>${esc(r.full)}</option>`:''}${C.eleves.filter(n=>!pris.has(norm(n))||(r&&norm(n)===norm(r.full))).map(n=>`<option${r&&norm(n)===norm(r.full)?' selected':''}>${esc(n)}</option>`).join('')}</select>`};
   const lig=(r,i)=>`<fieldset><legend>Élève ${'ABC'[i]}${i===2?' (exceptionnel)':''}</legend>${C?choix(r,i):`<div class="row wrap"><label>Prénom<input class="in" id="gp${i}" value="${esc(r?r.prenom:'')}" autocomplete="off"></label><label>NOM<input class="in" id="gn${i}" value="${esc(r?r.nom:'')}" autocomplete="off"></label></div>`}${sx(i,r)}</fieldset>`;
   return `<section class="card"><h2>Mon groupe · ${CYC[b.cy].label}</h2>
-   ${C?`<p class="small"><b>Classe ${esc(C.classe)}</b> <span class="muted">· liste reçue du professeur (${C.eleves.length} élèves)</span></p>`:`<label>Classe<input class="in" id="gcl" value="${esc(b.classe)}" placeholder="${b.cy==='T'?'ex. Tle 2':'ex. 2nde 3'}" autocomplete="off"></label>`}
+   ${C?`<p class="small"><b>Classe ${esc(C.classe)}</b> <span class="muted">· liste reçue du professeur (${C.eleves.length} élèves)</span></p>`:`<input type="hidden" id="gcl" value="${esc(b.classe)}"><p class="small muted">La classe n’est plus à taper : elle arrive avec le QR du professeur.</p>`}
    ${L.map(lig).join('')}
    ${n3?'<p class="muted small">Trinôme exceptionnel (élève seul ou partenaire blessé) : A coache B, B coache C, C coache A.</p>':'<p class="small"><button class="lnk" data-act="trois">+ Ajouter un 3e élève (exceptionnel : élève seul ou partenaire blessé)</button></p>'}
    <p class="muted small">${b.cy==='T'?'Vous courez et coachez à tour de rôle.':'Votre binôme est fixé à la S3 : l’un court, l’autre coache, puis vous changez.'}</p>
@@ -577,7 +582,7 @@ function validerGroupe(){
       <div class="grid">${[...new Set(dbl.map(x=>x[1]))].map(id=>`<button class="btn pri" data-act="dblouvrir" data-v="${id}">Ouvrir le groupe ${(ROOT.groupes[id].noms||[]).map(esc).join(' · ')}</button>`).join('')}</div>
       <div class="row wrap" style="justify-content:space-between;margin-top:12px"><button class="btn" data-act="closem">Annuler</button><button class="btn danger" data-act="dblquand">Enregistrer quand même</button></div>`)}
   V.dblOk=false;
-  if(!C){const cl=($('#gcl').value||'').trim();if(!cl)return toast('Écris le nom de la classe.');b.classe=cl}
+  if(!C){const cl=($('#gcl').value||'').trim();b.classe=cl}   /* 11/12/2026 : classe vide permise : le 1er QR du cours la donne */
   const old=b.runners;const parti=old.filter(o=>!rs.some(r=>norm(r.full)===norm(o.full))&&Object.values(o.seances||{}).some(hasData));
   if(parti.length&&!confirm(parti.map(o=>o.prenom).join(', ')+' a des séances sur cette tablette. Pour qu’il les garde, utilise plutôt « … part » (changement de groupe).\n\nOK = retirer quand même'))return;
   b.runners=rs.map(r=>{const o=old.find(x=>norm(x.full)===norm(r.full));if(o){o.sexe=r.sexe;return o}return {id:uid(),full:r.full,prenom:prenomDe(r.full),nom:nomDe(r.full),sexe:r.sexe,vmaManuelle:'',seances:{}}});

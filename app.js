@@ -324,7 +324,7 @@ function render(){
   const st0=sessState(b,V.sid),ne0=nonEnvoyees();
   $('#seances').hidden=true;const bs=$('#btnSeance');bs.hidden=!b.runners.length;
   /* v6.11 : bouton « piste » : le coureur (point jaune) est placé selon la séance choisie / nombre de séances */
-  bs.className='bseance '+(st0||'');EPSSeances.bouton(bs,{cle:'demi-fond-eleves:seance',rang:L.findIndex(s=>s.id===V.sid),total:L.length,texte:`<span class="se-l1">${SBY[V.sid].n}</span><span class="se-l2">Changer <span aria-hidden="true">▾</span></span>`});
+  bs.className='bseance '+(st0||'');EPSSeances.bouton(bs,{cle:'demi-fond-eleves:seance',rang:L.findIndex(s=>s.id===V.sid),total:L.length,texte:`<span class="se-l1">${/^S\d+$/.test(SBY[V.sid].n) ? 'Séance ' + SBY[V.sid].n.slice(1) : SBY[V.sid].n}</span><span class="se-l2">Changer <span aria-hidden="true">▾</span></span>`});
   if(ne0.length)bs.insertAdjacentHTML('beforeend','<i class="pt" aria-label="séance à envoyer"></i>');bs.setAttribute('aria-label','Séance '+SBY[V.sid].n+' sur '+L.length+' : changer de séance');
   const ne=nonEnvoyees();
   const O=[['seance','Séance'],['moi','Moi'],['chrono','Chrono'],['groupe','Groupe'],['envoi','Envoyer']];

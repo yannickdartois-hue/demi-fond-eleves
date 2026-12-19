@@ -197,7 +197,19 @@ function qrMontre(){const q=$('#rqr');if(!q||!RQ.parts)return;const N=RQ.parts.l
   const t=$('#rqt');if(t)t.textContent=i<N-1?'Quand la tablette du prof a bipé, touche « Suivant ».':'Le dernier : attends le grand signal de la tablette.';
   const a=$('#rqprec'),b=$('#rqsuiv');if(a)a.disabled=i===0;if(b)b.disabled=i===N-1}
 function qrPas(v){if(!RQ.parts)return;RQ.i=Math.max(0,Math.min(RQ.parts.length-1,RQ.i+v));qrMontre()}
+/* 19/12/2026 : saisie à la main par le prof. L'appli s'ouvre DANS l'outil prof (cadre, même adresse) : un carnet en mémoire
+   pour un seul élève, rien n'est enregistré ici ; « Envoyer » renvoie la séance à l'outil prof au lieu d'afficher un QR. */
+const MAINP=(()=>{try{return window.top!==window.self&&/[?&]main=1/.test(location.search)&&window.parent.EPS_MAIN&&window.parent.EPS_MAIN.app==='demi-fond'?window.parent.EPS_MAIN:null}catch(e){return null}})();
+function ouvrirMain(M){const g=vide(M.classe,M.cy);g.cfg={classe:M.classe,cy:M.cy,eleves:(M.eleves&&M.eleves.length?M.eleves:[M.nom]),lien:'',k:''};
+  g.runners=[{id:uid(),full:M.nom,prenom:prenomDe(M.nom),nom:nomDe(M.nom),sexe:M.sexe||'',vmaManuelle:M.vma||'',pc:M.pc||'',seances:M.seances||{}}];
+  DEMO=true;G=null;ACTIF=null;CLEF=null;attacher(g);V.sid=M.sid;V.tab='seance';
+  const st=document.createElement('style');st.textContent='.eps-demo{display:none!important}';document.head.appendChild(st);render();window.scrollTo(0,0)}
+async function envoyerMain(sids){const F=fichiers(sids);if(!F.length)return toast('Rien à envoyer : la séance est vide.');
+  const o=F[0].o;MAINP.recevoir({a:'DFE',v:1,t:'G',y:o.cycle,c:o.classe,s:o.seance,d:o.date,ts:Math.round(Date.now()/1000),gr:o.groupe,
+    R:F.map(f=>({e:f.o.eleve,x:f.o.sexe,m:f.o.vmaManuelle||undefined,co:f.o.coach||undefined,cr:f.o.coachRemplacant?1:undefined,pc:f.o.parcours==='marche'?'m':undefined,D:f.o.donnees}))})}
+function bandeauMain(){return `<div class="main-bandeau"><span>✏️ <b>Saisie à la main par le prof</b> · ${esc(G.runners[0].full)} · ${esc((SBY[V.sid]||{}).n||'')}</span><span class="row" style="gap:6px"><button class="btn sm" data-act="mainannul">Annuler</button><button class="btn sm pri" data-act="mainfin">✓ Terminer et envoyer</button></span></div>`}
 async function montrerQR(sids,k){
+  if(MAINP)return envoyerMain(sids);
   /* un QR par binôme et par séance (les séances des deux élèves) ; si c'est trop long, un QR par élève */
   if(!QRS){QRS={sids,L:[]};for(const sid of sids){const F=fichiers([sid]);if(!F.length)continue;const o=F[0].o;
       const txt=await DFQR.encoder({a:'DFE',v:1,t:'G',y:o.cycle,c:o.classe,s:sid,d:o.date,ts:Math.round(Date.now()/1000),gr:o.groupe,
@@ -336,7 +348,7 @@ function render(){
   /* v-nav : séance proposée à l'ouverture du groupe ; si on en regarde une autre, bande orange « Revenir à … » */
   if(SJ_B!==b||SJ_CY!==b.cy){SJ=V.sid;SJ_B=b;SJ_CY=b.cy}
   const ailleurs=V.tab==='seance'&&SJ&&V.sid!==SJ&&SBY[SJ]?`<div class="se-ailleurs" role="status"><span>👀 Tu regardes la <b>${SBY[V.sid].n}</b></span><button type="button" data-act="seJour">↩ Revenir à la ${SBY[SJ].n}</button><button type="button" class="lnk" data-act="seIci">C’est la bonne séance</button></div>`:'';
-  $('#main').innerHTML=icons((DEMO?bandeauDemo():'')+ailleurs+rappel+(['seance','groupe'].includes(V.tab)?horsListe():'')+(views[V.tab]||sessView)());
+  $('#main').innerHTML=icons((MAINP?bandeauMain():DEMO?bandeauDemo():'')+ailleurs+rappel+(['seance','groupe'].includes(V.tab)?horsListe():'')+(views[V.tab]||sessView)());
   document.documentElement.style.setProperty('--hh',$('header').offsetHeight+'px');
   try{sbarTitres()}catch(e){}
   try{afMaj()}catch(e){}
@@ -449,6 +461,7 @@ document.addEventListener('click',async e=>{
   if(a==='deblscan'){closeModal();return scannerQR(o=>recevoirDeblocage(v,o),'Déverrouillage','Scanne le QR affiché par l’outil du professeur.')}
   if(a==='suppridoublie'){if(!confirm('Supprimer définitivement ce carnet ?'))return;delete ROOT.groupes[v];ecrireRoot();closeModal();return render()}
   if(a==='nouveauqr'||(a==='qrclasse'&&!G)){if(DEMO)return toast('Pas disponible en démo.');return scannerQR(recevoirClasse,'QR de la classe','Scanne le QR affiché par le professeur.')}
+  if(a==='changer'&&MAINP){if(confirm('Abandonner cette saisie à la main ?'))MAINP.annuler();return}
   if(a==='changer'){const ne=G&&!DEMO?nonEnvoyees():[];
     if(ne.length&&!confirm('⚠ '+ne.map(s=>s.n).join(', ')+' pas encore envoyée au professeur.\n\nOK = changer quand même\nAnnuler = rester pour envoyer')){V.tab='envoi';return render()}
     closeModal();await verrouiller();render();return window.scrollTo(0,0)}
@@ -544,10 +557,13 @@ document.addEventListener('click',async e=>{
     case 'qrTout':QRS=null;return montrerQR(nonEnvoyees().map(s=>s.id),0);
     case 'qrnav':return montrerQR(QRS?QRS.sids:[V.sid],+v);
     case 'qrp':return qrPas(+v);
+    case 'mainfin':return envoyerMain([V.sid]);
+    case 'mainannul':if(confirm('Abandonner cette saisie ?'))MAINP.annuler();return;
     case 'qrfin':{const sids=QRS?QRS.sids:[V.sid];closeModal();if(!DEMO)marquerEnvoye(sids,'qr');return render()}
     case 'enligne':case 'enligneTout':{
       if(a==='enligne'&&!ds.force&&bilansManquants(V.sid).length)return demandeBilan('enligne');
       const sids=a==='enligne'?[V.sid]:nonEnvoyees().map(s=>s.id);
+      if(MAINP)return envoyerMain(sids);
       if(DEMO)return modal(`<h2>Mode démo</h2><p>En vrai, ce bouton prépare un fichier par élève et ouvre l’espace de dépôt du professeur. En démo, rien n’est envoyé.</p><p class="small muted">« ▦ Montrer le QR au prof » fonctionne pour voir à quoi ils ressemblent.</p><div class="row"><button class="btn" data-act="closem">Fermer</button></div>`);
       if(!lienEnvoi())return modal(`<h2>Envoi en ligne</h2><p>L’envoi en ligne n’est pas encore activé pour ta classe (il arrive avec le QR de la classe du professeur).</p><p><b>Montre tes QR codes</b> au professeur à la place.</p><div class="row wrap" style="justify-content:space-between"><button class="btn" data-act="closem">Fermer</button><button class="btn pri" data-act="${a==='enligne'?'qr':'qrTout'}">▦ Montrer le QR au prof</button></div>`);
       const ok=await enregistrerFichiers(sids);if(!ok)return;

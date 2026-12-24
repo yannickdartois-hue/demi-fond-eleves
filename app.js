@@ -615,9 +615,29 @@ document.addEventListener('input',e=>{const el=e.target;if(!G)return;
     if(el.dataset.p==='vj'){const m=vmaOf(r,V.sid),x=num(el.value);if(x==null||(m!=null&&Math.abs(x-m)<0.05))delete d.vj}saveS();if(el.dataset.rr)keepScroll(render)}
   if(el.dataset.vm!==undefined){G.runners[+el.dataset.vm].vmaManuelle=el.value;save()}
 });
+/* 24/12/2026 : après une saisie au clavier, la page est redessinée APRÈS l'appui en cours. Avant, elle l'était pendant
+   l'appui : le bouton touché était remplacé sous le doigt et l'appui était perdu (il fallait toucher deux fois).
+   - souris : on attend que le bouton soit relâché ; - si l'élève passe à un autre champ, on attend qu'il en sorte
+   (sinon le clavier se referme) ; - les volets ouverts le restent. */
+let RA_T=0,RA_SOURIS=false;
+document.addEventListener('pointerdown',e=>{RA_SOURIS=e.pointerType==='mouse'},true);
+['pointerup','pointercancel'].forEach(t=>document.addEventListener(t,()=>{RA_SOURIS=false},true));
+function rendreApres(src){clearTimeout(RA_T);RA_T=setTimeout(()=>{
+  if(!G)return;if(RA_SOURIS)return rendreApres(src);
+  const a=document.activeElement,M=$('#main');
+  if(a&&a!==src&&M&&M.contains(a)&&a.matches('textarea,input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file])')){a.addEventListener('blur',()=>rendreApres(a),{once:true});return}
+  const v=M?[...M.querySelectorAll('details')].map(d=>d.open):[];
+  keepScroll(render);
+  const w=M?[...M.querySelectorAll('details')]:[];if(w.length===v.length)w.forEach((d,i)=>{if(d.open!==v[i])d.open=v[i]})},RA_SOURIS?40:0)}
+/* 24/12/2026 : « 28,4 » lu sur un chronomètre = 28 s (avant : compris 28 min 04 s). Seulement si le temps compris dépasse le
+   maximum possible de la case et que la valeur en secondes, elle, est possible : « 1,52 » reste 1’52. */
+function tempsEnSecondes(el){const b=el.parentElement&&el.parentElement.querySelector('[data-tm="1"][data-o]');if(!b)return null;
+  const t=String(el.value||'').trim();if(!/^\d{1,3}[.,]\d{1,2}$/.test(t))return null;
+  const o=JSON.parse(b.dataset.o||'{}'),lu=parseT(t),n=parseFloat(t.replace(',','.'));
+  if(o.mx==null||lu==null||lu<=o.mx||n>o.mx||n<(o.mn||0)*0.8)return null;return fT(n)}
 document.addEventListener('change',async e=>{const el=e.target;
   if(el.classList&&el.classList.contains('rpeR')&&V.tab==='seance')return keepScroll(render);
-  if(['chw','chr','chn'].includes(el.id)){const v=Math.max(el.id==='chr'?0:1,R(num(el.value)||0));CH[{chw:'w',chr:'r',chn:'n'}[el.id]]=v;return render()}
+  if(['chw','chr','chn'].includes(el.id)){const v=Math.max(el.id==='chr'?0:1,R(num(el.value)||0));CH[{chw:'w',chr:'r',chn:'n'}[el.id]]=v;return rendreApres(el)}
   if(el.id==='chmid'){CH.mid=el.checked?1:0;return}if(el.id==='chvoice'){CH.voice=el.checked;return}
   if(el.id==='optdark'){ROOT.opts.dark=el.checked;ecrireRoot();document.documentElement.dataset.theme=el.checked?'dark':'light';return}
   if(el.id==='reprise'&&el.files[0]){
@@ -632,7 +652,8 @@ document.addEventListener('change',async e=>{const el=e.target;
   /* v6.6 : « Ma VMA du jour » tapée à la main : vide, 0, négative ou illisible → on revient à la VMA mesurée ; hors bornes → ramenée à 6 ou 24 km/h */
   if(el.dataset.p==='vj'&&V.tab==='seance'){const r=G.runners[el.dataset.rn!=null?+el.dataset.rn:(V.ri||0)],d=sd(r,V.sid),x=num(el.value),m=vmaOf(r,V.sid);
     if(x==null||x<=0)delete d.vj;else{const y=R(Math.min(VJ_MAX,Math.max(VJ_MIN,x))*10)/10;if(m!=null&&Math.abs(y-m)<0.05)delete d.vj;else d.vj=String(y).replace('.',',')}saveS()}
-  if((el.dataset.p&&V.tab==='seance')||el.dataset.vm!==undefined)keepScroll(render);
+  if(el.dataset.p&&V.tab==='seance'){const t=tempsEnSecondes(el);if(t){const d=sd(G.runners[el.dataset.rn!=null?+el.dataset.rn:(V.ri||0)],V.sid);toast('« '+el.value+' » lu comme '+t.replace('"',' secondes'));el.value=t;setPath(d,el.dataset.p,t);fixP(d);saveS()}}
+  if((el.dataset.p&&V.tab==='seance')||el.dataset.vm!==undefined)return el.tagName==='SELECT'?keepScroll(render):rendreApres(el);
 });
 /* balayage gauche / droite pour changer d'étape (mode une étape à la fois) */
 let SW=null;document.addEventListener('touchstart',e=>{if(!G||V.tab!=='seance'||!oneMode()||e.touches.length!==1||e.target.closest('.tw,input,textarea,.stp,.reps,#modal,.strip'))return SW=null;SW={x:e.touches[0].clientX,y:e.touches[0].clientY}},{passive:true});
@@ -665,7 +686,8 @@ function chOuvrir(){V.tab='chrono'}
 /* v6.29 : un groupe sans classe, ou dont la classe est écrite autrement (« tg3 »), prend celle du QR du jour */
 function classeQR(o){if(!G||DEMO||!o||o.t!=='C'||!o.c||G.classe===o.c)return;const n=c=>String(c||'').toUpperCase().replace(/\s+/g,'');if(!G.classe||n(G.classe)===n(o.c)){G.classe=o.c;save()}else if(window.EPSCours&&EPSCours.changerClasse(G.classe,o,G.runners.map(r=>r.full||((r.prenom||'')+' '+(r.nom||''))))){G.classe=o.c;save()}}
 if(window.EPSCode)EPSCode.eleve({qrRelai:async o=>DFQR.svgQR(await DFQR.encoder(o)),app:'dfe',classe:()=>G?(G.classe||'—'):'',seance:()=>G?String(V.sid||''):'',seances:()=>G?sessOf(G.cy).map(s=>s.id):[],nom:s=>(SBY[s]||{n:s}).n,
-  ouvrir:s=>{if(!G)return;V.sid=s;V.tab='seance';V.ri=0;V.cur=0;V.ph='piste';V.presOpen=false;G.jours=G.jours||{};G.jours[today()]=s;save();render()},
+  ouvrir:s=>{if(!G)return;V.sid=s;SJ=s;SJ_B=G;SJ_CY=G.cy;   /* 24/12/2026 : le QR décide de la séance du jour : plus de bande « Tu regardes la S3 · Revenir à la S1 » */
+    V.tab='seance';V.ri=0;V.cur=0;V.ph='piste';V.presOpen=false;G.jours=G.jours||{};G.jours[today()]=s;save();render()},
   cleObligatoire:true,qrApp:'DFE',scanner:v=>scannerQR(async o=>{classeQR(o);await v(o);return recevoirClasse(o)},'QR du jour','Scanne le QR affiché par le professeur : la séance s’ouvre.','Ce QR n’est pas un QR de cette appli. Demande le QR du jour à ton professeur.'),
   actif:()=>!!G&&['seance','moi','chrono'].includes(V.tab),libreSel:'[data-tab],[data-ph],[data-ri],[data-sess],[data-cur],[data-calc]',libre:['calc','closem','qrnav','qrp'],demo:()=>DEMO});
 
@@ -706,6 +728,11 @@ function xcAct(a){if(a==='go'){if(XC.run){XC.acc=xcVal();XC.run=false;clearInter
   /* v6.42 : réduit en petite horloge en bas à gauche ; on la touche pour ouvrir le chrono */
   if(a==='ouvre')XC.ouvert=true;if(a==='ferme')XC.ouvert=false;
   if(a==='plein')return xcPlein(true);if(a==='min')return xcPlein(false);xcAff()}
+/* 24/12/2026 : la petite horloge flottante s'efface quand elle se pose sur la barre des étapes (chrono à zéro seulement) */
+function xcCede(){const f=document.querySelector('.xchr.flotte'),b=document.querySelector('.steps.sb2');if(!f)return;
+  let c=false;if(b&&!XC.run&&!XC.acc&&!XC.ouvert&&!XC.plein){const r=f.getBoundingClientRect(),q=b.getBoundingClientRect();c=q.top<r.bottom&&q.bottom>r.top&&q.left<r.right&&q.right>r.left}
+  f.classList.toggle('cede',c)}
+window.addEventListener('scroll',xcCede,{passive:true});window.addEventListener('resize',xcCede);
 /* v6.9 : le chrono survit à un rechargement de la page ou à la fermeture de l'onglet (état gardé sur l'appareil,
    calé sur l'heure réelle ; ignoré au-delà de 4 h). Clé préfixée : toutes les applis partagent le même stockage. */
 const XC_CLE='demi-fond-eleves:chrono-flottant';
@@ -762,7 +789,7 @@ function recAff(){const main=document.getElementById('main');if(!REC||!main)retu
   const html=`<div class="recband ${r<=0?'fini':''}"><span>${r<=0?'Récupération finie : on repart !':'Récupération '+Math.round(REC.tot/60*2)/2+'’'}${r>0&&REC.cons?'<small style="display:block;font-weight:600">'+REC.cons+'</small>':''}</span><b>${t}</b><span class="rb"><button type="button" class="chip sm" data-rc="m">−30 s</button><button type="button" class="chip sm" data-rc="p">+30 s</button><button type="button" class="chip sm" data-rc="x" aria-label="Fermer">✕</button></span></div>
    ${REC.pouls?`<div class="poulsl"><button type="button" class="poulsgo" data-rc="pl">❤ Mon pouls (15 s)</button><button type="button" class="chip sm" data-rc="np">Plus tard</button></div>`:''}`;
   if(b.dataset.h!==html){b.innerHTML=html;b.dataset.h=html}}
-new MutationObserver(()=>{if(REC&&V.tab==='seance'&&!document.getElementById('recband'))recAff();if(XC.plein&&!document.querySelector('.xchr.flotte'))xcPlein(false);else if(document.querySelector('.xchr'))xcAff()}).observe(document.getElementById('main')||document.body,{childList:true});
+new MutationObserver(()=>{if(REC&&V.tab==='seance'&&!document.getElementById('recband'))recAff();if(XC.plein&&!document.querySelector('.xchr.flotte'))xcPlein(false);else if(document.querySelector('.xchr'))xcAff();xcCede()}).observe(document.getElementById('main')||document.body,{childList:true});
 /* pouls libre : bouton ❤ et carte de récupération ; la mesure est gardée dans la séance du coureur affiché */
 function poulsLibre(){if(!window.EPSPouls||!G||!V.sid)return toast('Prise de pouls indisponible.');const ri=V.ri||0,run=G.runners[ri];
   EPSPouls.ouvrir({titre:'Pouls de '+run.prenom,note:'Mesure tout de suite après l’effort : le pouls baisse vite.',recup:true,

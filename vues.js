@@ -374,9 +374,9 @@ const sbOpt=o=>esc(JSON.stringify({mn:o.min,mx:o.max,s0:o.start}));
 /* nombre : − [case] + ; la case reste modifiable au clavier */
 function stp(path,d,o){o=o||{};const v=getPath(d,path),st=o.step||1;const w=o.chk?o.chk(num(v)):'';
   return `<span class="stp"><button type="button" class="sb" data-stp="${path}" data-dl="${-st}" data-o="${sbOpt(o)}" aria-label="moins">−</button><input class="in ${o.cls||''}" data-p="${path}" inputmode="decimal" value="${v==null?'':esc(v)}" placeholder="${esc(o.ph||'')}"><button type="button" class="sb" data-stp="${path}" data-dl="${st}" data-o="${sbOpt(o)}" aria-label="plus">+</button></span>${w?`<span class="vw">⚠ ${w}</span>`:''}`}
-/* temps : −5 −1 [1’52] +1 +5 (on peut aussi taper 1'52, 1:52 ou 112) */
+/* temps : −5 −1 [1’52] +1 +5 (on peut aussi taper 1,52 ou 112 au clavier numérique) */
 function tstp(path,d,o){o=o||{};const v=getPath(d,path);const w=o.chk?o.chk(parseT(v)):'';const b=(dl,l)=>o.peu&&Math.abs(dl)>1?'':`<button type="button" class="sb ${Math.abs(dl)>1?'s5':''}" data-stp="${path}" data-tm="1" data-dl="${dl}" data-o="${sbOpt(o)}">${l}</button>`;
-  return `<span class="stp tm">${b(-5,'−5')}${b(-1,'−1')}<input class="in" data-p="${path}" inputmode="text" value="${v==null?'':esc(v)}" placeholder="${esc(o.ph||'')}">${b(1,'+1')}${b(5,'+5')}</span>${w?`<span class="vw">⚠ ${w}</span>`:''}`}
+  return `<span class="stp tm">${b(-5,'−5')}${b(-1,'−1')}<input class="in" data-p="${path}" inputmode="decimal" value="${v==null?'':esc(v)}" placeholder="${esc(o.ph||'')}">${b(1,'+1')}${b(5,'+5')}</span>${w?`<span class="vw">⚠ ${w}</span>`:''}`}
 /* contrôles de vraisemblance */
 /* v6.17 : le 3’ se compte avec « Compter en direct ». Les cases tours / plots n'apparaissent qu'en cas de besoin :
    saisie à corriger (valeur impossible, mi-course manquante, distance inhabituelle), ancienne saisie à la main, ou bouton « Corriger à la main ». */

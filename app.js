@@ -26,6 +26,9 @@ function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('on');
 function modal(html){$('#modal-body').innerHTML=icons(html);$('#modal').classList.add('on')}
 function closeModal(){$('#modal').classList.remove('on');liveStop();if(RQ.h){clearInterval(RQ.h);RQ.h=null}QRS=null;CODE_CB=null}
 function keepScroll(fn){const y=window.scrollY;fn();window.scrollTo(0,y)}
+/* v2.11 : placer l'écran en haut d'un exercice (« haut » = l'étape en cours) ou d'un bloc de série */
+function allerA(id){const c=document.getElementById(id==='haut'?'st-'+(V.cur||0):id)||document.querySelector('section.step:not([hidden])');if(!c)return;const h=(document.querySelector('.steps')||{}).offsetHeight||0;   /* barre des étapes sur deux lignes (petit téléphone) : on arrive juste dessous */
+  if(h>72)c.style.scrollMarginTop=`calc(var(--hh,112px) + ${h+8}px)`;c.scrollIntoView({block:'start'})}
 function fixP(d){['p','p2'].forEach(k=>{const p=d[k];if(!p)return;const m=num(p.mg);p.ec=(p.sd&&m!=null)?(p.sd==='av'?-m:m):'';})}
 let AC=null;
 /* v6.0 : coup de sifflet + vibration (eps-sifflet.js) ; false = l'appli bipe comme avant */
@@ -163,7 +166,7 @@ async function validerCode(){
   if(st.creer&&!st.premier){st.premier=c;i.value='';m.textContent='Retape le même code pour confirmer.';i.focus();return}
   if(st.creer&&st.premier!==c){st.premier=null;i.value='';m.textContent='Les deux codes sont différents : recommence.';return}
   m.textContent='Ouverture…';
-  try{await st.cb(c);CODE_CB=null;closeModal();render();window.scrollTo(0,0)}catch(e){i.value='';m.textContent=e.message||'Erreur';i.focus()}
+  try{await st.cb(c);CODE_CB=null;closeModal();render();window.scrollTo(0,0);liveReprendre()}catch(e){i.value='';m.textContent=e.message||'Erreur';i.focus()}
 }
 
 /* ---------- Séances à envoyer ---------- */
@@ -357,7 +360,7 @@ function render(){
 /* v1.6 : découverte guidée, une seule fois par téléphone (module commun eps-cours.js) */
 function decouverteDF(){if(DEMO||!window.EPSCours||!G||V.tab!=='seance')return;
   EPSCours.decouverte({cle:'demi-fond-eleves:decouverte',ecrans:[
-   ['✏️ Qui court ?','Touche <b>ton prénom</b> en haut. Quand ton partenaire court, touche <b>« Passer aux saisies de … ▶ »</b> : chacun a ses saisies.'],
+   ['✏️ Qui court ?','Touche <b>ton prénom</b> en haut. Quand ton partenaire court, touche <b>« Au tour de … ▶ »</b> : chacun a ses saisies.'],
    ['🔢 Les étapes','La barre en haut montre les étapes de la séance. La ligne <b>« ▶ À faire »</b> te dit toujours quoi faire maintenant.'],
    ['📤 En fin de cours','Passe en <b>« Fin de séance · 5 min »</b>, remplis ton bilan, puis touche <b>« Envoyer la séance au prof »</b> et montre le QR. Tout est enregistré au fur et à mesure (<b>✓ Enregistré</b>).']]})}
 /* Plusieurs groupes sur le même appareil : une couleur différente par groupe (toujours la même pour un groupe donné) */
@@ -494,9 +497,9 @@ document.addEventListener('click',async e=>{
   if(ds.sugg!==undefined&&V.tab==='seance'){const d=curD(),F=ds.fld||'bl.con';const c=getPath(d,F)||'';if(c.includes(ds.sugg))setPath(d,F,c.replace(ds.sugg,'').replace(/^\s*[;·]\s*|\s*[;·]\s*$/g,'').replace(/\s*;\s*;\s*/,' ; '));else setPath(d,F,(c?c.trim()+' ; ':'')+ds.sugg);saveS();return keepScroll(render)}
   if(ds.tourn!==undefined&&V.tab==='seance'){
     /* v6.1 : « Faite · au tour de … » : la fraction est marquée faite chez le coureur, puis on passe au partenaire */
-    if(ds.tf){const d=curD(),[k,i]=ds.tf.split('.');d[k]=d[k]||[];d[k][+i]=Object.assign({},d[k][+i]||{},{ok:1});saveS()}
-    V.ri=+ds.tourn;return keepScroll(render)}
-  if(ds.tfoff&&V.tab==='seance'){const d=curD(),[k,i]=ds.tfoff.split('.');if(d[k]&&d[k][+i])delete d[k][+i].ok;saveS();return keepScroll(render)}
+    if(ds.tf){const d=curD();ds.tf.split(',').forEach(x=>{const [k,i]=x.split('.');d[k]=d[k]||[];d[k][+i]=Object.assign({},d[k][+i]||{},{ok:1})});saveS()}
+    V.ri=+ds.tourn;if(ds.vers){const st=t.closest('section.step');render();allerA(ds.vers==='haut'&&st?st.id:ds.vers);return}return keepScroll(render)}
+  if(ds.tfoff&&V.tab==='seance'){const d=curD();ds.tfoff.split(',').forEach(x=>{const [k,i]=x.split('.');if(d[k]&&d[k][+i])delete d[k][+i].ok});saveS();return keepScroll(render)}
   if(ds.np!==undefined&&V.tab==='seance'){const d=curD();const x=d.np=d.np||[];const i=x.indexOf(ds.np);
     if(i>=0){x.splice(i,1);if(d.npc)delete d.npc[ds.np];saveS();return keepScroll(render)}
     /* « Passer » : on demande toujours pourquoi (le prof le voit dans le suivi) */
@@ -516,7 +519,8 @@ document.addEventListener('click',async e=>{
   if(ds.pls!==undefined){poulsLibre();return}
   if(ds.rc!==undefined){recAct(ds.rc);return}
   if(ds.cur!==undefined&&V.tab==='seance'&&V.ph!=='fin'&&+ds.cur>(V.cur||0)){try{const s0=SBY[V.sid],L=stepList(s0),B=L[V.cur||0];if(B){const t=recDuree(V.sid,B);if(t>0)recStart(t);else if(t==null&&!NO_DECO.includes(B[0])&&!RESULT.includes(B[0]))recStart(180)}}catch(e){}}
-  if(ds.cur!==undefined){V.cur=+ds.cur;render();const st=$('.steps');if(st)window.scrollTo(0,Math.max(0,st.getBoundingClientRect().top+window.scrollY-70));return}
+  /* v2.11 : on vise l'exercice, pas la barre des étapes : collée en haut de l'écran, elle laissait l'élève en bas de l'exercice suivant */
+  if(ds.cur!==undefined){V.cur=+ds.cur;render();allerA('haut');return}
   if(ds.pc!==undefined){const r=G.runners[+ds.pc];if(r){r.pc=r.pc==='m'?'':'m';V.cur=0;save();render()}return}
   if(ds.ad!==undefined&&V.tab==='seance'){const r=G.runners[+ds.ad],d=sd(r,V.sid);if(d.ad)delete d.ad;else d.ad='1';saveS();return keepScroll(render)}
   if(ds.live){const [k,key]=ds.live.split('|');return liveOpen(k,key)}
@@ -548,7 +552,7 @@ document.addEventListener('click',async e=>{
     case 'presclose':V.presOpen=false;return keepScroll(render);
     case 'chcoach':return coachModal();
     case 'calc':return openCalc();
-    case 'cxok':{const n=$('#cxn').value.trim();if(!n)return toast('Écris le prénom du coach remplaçant.');const w=(document.querySelector('#cxw .on')||{dataset:{}}).dataset.cxw||'abs';curD().cx={n,why:w};saveS();closeModal();return keepScroll(render)}
+    case 'cxok':{const n=$('#cxn').value.trim();if(!n)return toast('Écris le prénom du coach remplaçant.');const w=(document.querySelector('#cxw .on')||{dataset:{}}).dataset.cxw||'abs';curD().cx={n,why:w};V.presOpen=false;saveS();closeModal();return keepScroll(render)}
     case 'cxdel':delete curD().cx;saveS();closeModal();return keepScroll(render);
     case 'finseance':V.tab='envoi';render();return window.scrollTo(0,0);
     /* envoi */
@@ -658,7 +662,7 @@ document.addEventListener('change',async e=>{const el=e.target;
 /* balayage gauche / droite pour changer d'étape (mode une étape à la fois) */
 let SW=null;document.addEventListener('touchstart',e=>{if(!G||V.tab!=='seance'||!oneMode()||e.touches.length!==1||e.target.closest('.tw,input,textarea,.stp,.reps,#modal,.strip'))return SW=null;SW={x:e.touches[0].clientX,y:e.touches[0].clientY}},{passive:true});
 document.addEventListener('touchend',e=>{if(!SW)return;const t=e.changedTouches[0],dx=t.clientX-SW.x,dy=t.clientY-SW.y;SW=null;if(Math.abs(dx)<80||Math.abs(dy)>50)return;
-  const n=stepList(sessFor(G.runners[V.ri||0],V.sid)).length;const c=Math.max(0,Math.min(n-1,(V.cur||0)+(dx<0?1:-1)));if(c!==V.cur){V.cur=c;keepScroll(render)}},{passive:true});
+  const n=stepList(sessFor(G.runners[V.ri||0],V.sid)).length;const c=Math.max(0,Math.min(n-1,(V.cur||0)+(dx<0?1:-1)));if(c!==V.cur){V.cur=c;render();allerA('haut')}},{passive:true});   /* v2.11 : comme « Étape N › », on arrive en haut de l'exercice */
 $('#modal').addEventListener('click',e=>{if(e.target.id==='modal'&&!(LIVE&&LIVE.t0&&LIVE.stage!=='done')&&!CODE_CB)closeModal()});
 /* ---------- hors ligne et mises à jour ---------- */
 function showUpd(){const u=$('#upd');if(!u)return;u.innerHTML=`Nouvelle version de l’appli installée. <button class="btn sm" data-act="reload">Recharger</button>`;u.classList.add('on')}
@@ -785,7 +789,7 @@ function recAct(a){if(!REC)return;if(a==='x'){clearInterval(REC.h);REC=null;cons
 function recAff(){const main=document.getElementById('main');if(!REC||!main)return;if(V.tab!=='seance'){return}
   let b=document.getElementById('recband');if(!b){b=document.createElement('div');b.id='recband';main.prepend(b)}
   const r=Math.ceil(recReste()),t=Math.floor(r/60)+':'+String(r%60).padStart(2,'0');
-  if(r<=0&&!REC.bip){REC.bip=true;if(!SIF('reprise'))wBip()}
+  if(r<=0&&!REC.bip){REC.bip=true;if(!(LIVE&&LIVE.stage==='run')&&!SIF('reprise'))wBip()}
   const html=`<div class="recband ${r<=0?'fini':''}"><span>${r<=0?'Récupération finie : on repart !':'Récupération '+Math.round(REC.tot/60*2)/2+'’'}${r>0&&REC.cons?'<small style="display:block;font-weight:600">'+REC.cons+'</small>':''}</span><b>${t}</b><span class="rb"><button type="button" class="chip sm" data-rc="m">−30 s</button><button type="button" class="chip sm" data-rc="p">+30 s</button><button type="button" class="chip sm" data-rc="x" aria-label="Fermer">✕</button></span></div>
    ${REC.pouls?`<div class="poulsl"><button type="button" class="poulsgo" data-rc="pl">❤ Mon pouls (15 s)</button><button type="button" class="chip sm" data-rc="np">Plus tard</button></div>`:''}`;
   if(b.dataset.h!==html){b.innerHTML=html;b.dataset.h=html}}

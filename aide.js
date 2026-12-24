@@ -5,7 +5,7 @@ window.EPS_AIDE={appli:'Demi-fond · Élève',bouton:false,publics:[
 <li><b>Échauffement</b> (chaque séance) : cardio jusqu’aux 3 signes, articulaire de bas en haut, 4 étirements actifs-dynamiques, 3 exercices de renforcement, 4 gammes au choix dans le catalogue illustré, puis accélérations et passage à l’allure du jour. Touche une image pour la cocher.</li>
 <li><b>Seconde</b> : le <b>test 36"/24"</b> (S2) donne <b>ta VMA</b> (moyenne des 10 plots), qui règle tes récupérations et tes séries. Ta <b>vitesse sur 3’</b>, qui règle tes cibles d’épreuve, en est déduite (VMA ÷ 0,86), puis remplacée dès la S4 par ton vrai 3’ couru en S3.</li>
 <li><b>Une étape à la fois</b> : quand une étape est finie, touche <b>« ✓ Étape terminée »</b> : elle se replie en une ligne (numéro, titre, résultat). Touche la ligne pour la rouvrir.</li>
-<li>Les séries courtes se font <b>en alternance</b> dans le binôme : la course de l’un est la récupération de l’autre.</li>
+<li>Les séries se font <b>en alternance</b> dans le binôme : après ta course, touche <b>« ✓ Faite · au tour de … »</b>. Quand l’écran dit <b>« par bloc »</b> (S4, T5), tu enchaînes tout ton bloc avant de passer la main. La récupération est écrite en rouge entre deux courses.</li>
 <li>📏 La <b>distance de la séance</b> s’affiche sous ta vitesse : échauffement compris.</li>
 </ul>`},
 {t:'🚶 Parcours marche',html:`<ul>
@@ -28,7 +28,7 @@ window.EPS_AIDE={appli:'Demi-fond · Élève',bouton:false,publics:[
 <li>La séance du jour s’ouvre toute seule. Pour en changer : le bouton <span class="bouton">S4 ▾</span> en haut.</li>
 <li>Touche le prénom de celui qui court. Le <b>coach</b> (l’autre élève) tient la tablette, chronomètre et note : quelques secondes par course.</li>
 <li>Remplissez <b>une étape à la fois</b> : les numéros en haut montrent où vous en êtes (✓ = remplie). Glisse le doigt à gauche ou à droite pour changer d’étape.</li>
-<li>Les boutons <span class="bouton">−</span> et <span class="bouton">+</span> évitent le clavier. <span class="bouton">⏱ Compter en direct</span> compte les tours et bipe à mi-course.</li>
+<li>Les boutons <span class="bouton">−</span> et <span class="bouton">+</span> évitent le clavier. <span class="bouton">⏱ Compter en direct</span> compte les tours et bipe à mi-course. Page rechargée en pleine course ? Rouvre ton carnet : le comptage reprend là où il en était.</li>
 <li>Absent, blessé, pratique adaptée : touche <i>Absent, blessé, adapté ?</i> sous le titre de la séance.</li>
 </ul>`},
 {t:'Fin de séance : bilan et envoi (5 min)',html:`<ol>
@@ -37,6 +37,7 @@ window.EPS_AIDE={appli:'Demi-fond · Élève',bouton:false,publics:[
 <li>Onglet <b>Envoyer</b> : <span class="bouton">☁️ Envoyer en ligne</span> (fichiers déposés sur le Nuage du professeur) <b>ou</b> <span class="bouton">▦ Montrer le QR au prof</span> (un seul QR pour le binôme).</li>
 </ol><p class="attention">Une séance pas encore envoyée est signalée par un <b>!</b> orange (bouton de séance, onglet Envoyer). Elle reste sur la tablette : envoyez-la au cours suivant.</p>`},
 {t:'Mon projet, mes zones',html:`<ul>
+<li><b>Avant de courir, valide ton projet</b> : touche <span class="bouton">✓ Je vise …</span> ou change la distance avec − et +. Au 1’30, l’appli part de ton dernier 1’30 couru.</li>
 <li>Un projet compte comme <b>tenu</b> s’il est atteint <b>et ambitieux</b> (au moins 95 % de ce que permet ta VMA, ou de ta dernière distance). Un projet trop prudent s’affiche « tenu, mais trop prudent : ne compte pas ».</li>
 <li>Au 1’30 : la <b>zone</b> dépend de l’écart entre ton plot et la ligne au coup de sifflet.</li>
 <li>En Seconde, les notions arrivent séance après séance : l’étiquette <b>nouveau</b> signale ce qui apparaît aujourd’hui.</li>

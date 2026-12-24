@@ -388,7 +388,7 @@ header img.logo{border-radius:10px;object-fit:cover;background:#fff}
 .ens{display:grid;grid-template-columns:1fr;gap:8px}@media(min-width:700px){.ens{grid-template-columns:1fr 1fr}}
 .ens-c{border-radius:12px;padding:8px;border:2px solid}.ens-c.ca{background:#dbeafe;border-color:#1d4ed8}.ens-c.cb{background:#ffedd5;border-color:#c2410c}.ens-c.cc{background:#dcfce7;border-color:#15803d}
 .ens-n{display:block;font-size:18px;margin-bottom:4px}
-#recband{position:sticky;top:0;z-index:40;margin:-4px -4px 8px}
+#recband{position:sticky;top:0;z-index:9;margin:-4px -4px 8px}
 .recband{background:#15803d;color:#fff;border-radius:0 0 14px 14px;padding:8px 12px;display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:space-between;box-shadow:0 6px 16px rgba(0,0,0,.2)}
 .recband b{font-size:30px;font-variant-numeric:tabular-nums}.recband .rb{display:flex;gap:4px}.recband .chip{background:#fff;color:#14181f}.recband.fini{background:#b45309}
 .poulscard{background:#fff1f2;border:3px solid #e11d48;border-radius:16px;padding:12px;margin:8px 0;text-align:center;display:flex;flex-direction:column;gap:6px;animation:pulsec 1.2s infinite}
@@ -476,8 +476,9 @@ html body .rep span{color:var(--nav-fonce)}
 
 .recuprof{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:#dcfce7;color:#14532d;font-weight:800;text-align:center}
 /* v4.3 : dessin de l'appli en haut à droite des QR, pour savoir dans quelle appli on est (hors du QR : il reste lisible) */
-.qr{position:relative;margin-top:26px}
-.qr::before{content:"";position:absolute;top:-22px;right:-14px;width:52px;height:52px;background:#fff url(icon-192.png) center/cover no-repeat;border-radius:14px;box-shadow:0 3px 10px rgba(0,0,0,.25);border:2px solid #fff}
+.qr{position:relative;margin-top:36px}
+/* v2.11 : logo au-dessus du QR, sans toucher ses repères (il couvrait un coin : lecture ralentie) */
+.qr::before{content:"";position:absolute;top:-34px;right:-6px;width:42px;height:42px;background:#fff url(icon-192.png) center/cover no-repeat;border-radius:14px;box-shadow:0 3px 10px rgba(0,0,0,.25);border:2px solid #fff}
 .qr svg{background:#fff}
 
 /* v4.3 : accueil en 3 étapes */
@@ -779,3 +780,17 @@ body:has(.xchr.flotte:not(.ouvert):not(.plein)) #toast{bottom:calc(150px + env(s
 /* v1.4 : vitesse de référence en clair + provenance ; 1'30 hors zone : distance réelle */
 .expl .vjv{font-family:Archivo,sans-serif;font-size:20px}.expl .vjs{color:var(--muted);font-size:15px}
 .horsz{margin:8px 0;padding:8px 10px;border:2px solid #b45309;border-radius:12px;background:#fff7ed}.horsz p{margin:0 0 6px}
+
+/* ===== v2.11 ===== */
+.jv{display:block;width:100%;min-height:56px;margin:10px 0 4px;font-size:20px}
+.jvn{margin:0 0 8px;color:var(--muted,#5b6470)}
+.alt-sw.bas{display:block;width:100%;margin:14px 0 4px}
+/* récupération entre deux courses : rouge (charte § 7 bis), en toutes lettres */
+.rcl{display:flex;align-items:center;gap:10px;margin:4px 0 8px;color:#b91c1c;font-size:17px}
+.rcl::before,.rcl::after{content:"";flex:1;height:2px;background:#e9b3b3}
+.rcl b{font-weight:900}
+:root[data-theme="dark"] .rcl{color:#fca5a5}:root[data-theme="dark"] .rcl::before,:root[data-theme="dark"] .rcl::after{background:#7f1d1d}:root[data-theme="dark"] .blc{border-color:#3b4a55}
+.rcl+.srow,.blct+.srow{border-top:0}
+.blc{border:2px solid #cfd6de;border-radius:14px;padding:4px 10px 10px;margin:10px 0 6px;scroll-margin-top:calc(var(--hh,112px) + 80px)}
+.blct{margin:6px 0 0;font:900 18px var(--fd,system-ui)}
+.blc .alt-sw{display:block;width:100%;margin-top:8px}

@@ -88,7 +88,8 @@ function ambition(ty,d,a1,k130){const v=num(d._v),ref=num(d._ref);
   if(ty==='c3'){const vv=num(d[a1]&&d[a1].v);if(vv==null||!v)return true;return vv>=AMB*dist(180,v)}
   if(ty==='c500'){const pj=parseT(d[a1]&&d[a1].tp);if(pj==null||!v)return true;return pj<=tSec(500,v)/AMB}
   return true}
-/* v2.11 : l'écart se compte sur le temps prévu tel qu'il est affiché (arrondi à la seconde) : 2’01 prévu, 2’03 couru = 2 s = tenu */
+/* 25/12/2026 : l'écart se compte sur le temps AFFICHÉ, arrondi à la seconde (2’21 prévu, 2’23 couru = 2 s = tenu). Avant, il se comptait
+   sur le temps exact (2’20,7) : l'élève lisait « +2 s » et ✗ alors que la règle est « à 2 s près ». Un projet tenu le reste toujours. */
 function tenus(sid,d){
   if(!d||d.st)return [0,0];let t=0,n=0;const add=ok=>{n++;if(ok)t++};
   const s=(d._mar&&((d.v5?SBYM:SBYM_OLD)[sid]||SBYM[sid]))||defC(sid,d),v=num(d._v),T=cyOfSid(sid)==='T',ad=!!d.ad;          /* ad = pratique adaptée : tolérances élargies */
@@ -173,6 +174,7 @@ function slimSeance(d){
   ['aj','mot','rc','rc2','repw','pfw','wx'].forEach(k=>{if(o[k])o[k]=CUT(o[k],40)});if(o.cx&&o.cx.n)o.cx.n=CUT(o.cx.n,30);
   if(o.warm)o.warm=o.warm.map(x=>CUT(x,25));delete o._ref;
   if(o.pe&&o.pe.why)o.pe.why=CUT(o.pe.why,40);
+  ['c3','k1','k2','e1','e2'].forEach(k=>{if(o[k])delete o[k].h});   /* heure d'arrivée : sert au minuteur de 10’ sur le téléphone, pas au professeur */
   if(o.mi){if(o.mi.th)o.mi.th=CUT(o.mi.th,30);if(o.mi.pb)o.mi.pb=CUT(o.mi.pb,30);if(o.mi.x)o.mi.x=o.mi.x.map(r=>r?{e:CUT(r.e,20),dd:CUT(r.dd,8),i:CUT(r.i,6),r:CUT(r.r,8),n:CUT(r.n,4)}:r)}
   ['c3','c3b'].forEach(k=>{if(o[k]&&o[k].lt)o[k].lt=o[k].lt.map(x=>R(x))});
   (function clean(x){for(const k in x){if(x[k]===''||x[k]==null)delete x[k];else if(typeof x[k]==='object')clean(x[k])}})(o);
@@ -204,6 +206,19 @@ function resumeSeance(run,sid){const d=run.seances&&run.seances[sid];if(!d)retur
   return {tenus:t,tentes:n,ecart:(v=>v==null?null:R(v))(ecartOf(sid,d)),ecart500:(v=>v==null?null:R(v))(ecartT(sid,d)),afl1:a&&a.tot!=null?a.tot:null,
     effort:num((d.bl||{}).rpe),charge:chargeOf(d),distance:distSeance(run,sid)||null,vma:c&&c._v?R(c._v*10)/10:null,statut:d.st||(d.ad?'adapte':'present'),marche:isM(run)||undefined}}
 
+/* ---- T8, séance construite par le binôme : distance d'UNE répétition, lue dans « Distance / durée », sinon dans « Exercice »
+   (« 250 m », « 250 », 45", 1’12 ; une durée est convertie avec la VMA et le %) ; null = illisible ---- */
+function exMetres(x,v){if(!x)return null;const pct=num(x.i)||100;
+  for(const c of [x.dd,x.e]){const t=String(c||'').toLowerCase().replace(/(\d)\s*(?:min(?:utes?)?|mn)\b/g,'$1’').replace(/(\d)\s*(?:s|sec|secondes?)\b/g,'$1"').replace(/''|’’|″/g,'"');
+    let m=/(\d{2,4})\s*m(?![a-z])/.exec(t)||/^\s*(\d{3,4})\s*$/.exec(t);if(m)return +m[1];
+    m=/(\d{1,2})\s*[’'′]\s*(\d{1,2})?/.exec(t);const s=m?+m[1]*60+ +(m[2]||0):(m=/(\d{1,3})\s*"/.exec(t))?+m[1]:null;
+    if(s&&v)return R(dist(s,v*pct/100))}
+  return null}
+const nRep=x=>Math.max(1,Math.min(20,R(num(x&&x.n)||1)));
+const repsT8=(d,v)=>[].concat(...((d.mi&&d.mi.x)||[]).map(x=>{const m=exMetres(x,v);return m==null?[]:Array(nRep(x)).fill(m)}));
+/* volume rapide prévu (100 % de la VMA et plus), en mètres */
+const volRapide=(d,v)=>((d.mi&&d.mi.x)||[]).reduce((t,x)=>{const m=exMetres(x,v);return m!=null&&(num(x.i)||100)>=100?t+m*nRep(x):t},0);
+
 /* ---- Distance parcourue pendant la séance (échauffement compris), pour l'élève et le prof ---- */
 function distSeance(run,sid){const d=run.seances&&run.seances[sid];if(!d||d.st)return 0;const s=sessFor(run,sid),v=isM(run)?vmmOf(run,sid):vmaOf(run,sid);let m=0;
   const plus=x=>{x=num(x);if(x!=null&&x>0)m+=x};
@@ -226,6 +241,7 @@ function distSeance(run,sid){const d=run.seances&&run.seances[sid];if(!d||d.st)r
     else if(ty==='rel5'){if(parseT(d.rlt)!=null)m+=2500}
     else if(ty==='c500'){if(parseT(d[a1]&&d[a1].t)!=null)m+=500}
     else if(ty==='e130')plus(d.e130&&d.e130.r90);
+    else if(ty==='real8'){const L=repsT8(d,v);(d.r8||[]).forEach((r,i)=>{if(r&&parseT(r.r)!=null&&L[i])m+=L[i]})}
     else if(ty==='m3')plus(m3dist(d[a1]));
     else if(ty==='m1000'){if(parseT(d[a1]&&d[a1].t)!=null)m+=1000}
     else if(ty==='mall')(d.ma||[]).forEach(plus);
@@ -240,11 +256,12 @@ function distSeance(run,sid){const d=run.seances&&run.seances[sid];if(!d||d.st)r
 const sg=x=>(x>=0?'+':'−')+R(Math.abs(x));
 function chiffres(s,d,v){const L=[];if(!s||!d)return L;const nb=[];
   const add=(k,txt,sig,w)=>L.push({k,txt,sig,w:w||0});
+  const deuxS=s.blocks.filter(b=>bk(b)[0]==='ser').length>1,nomS=a=>{if(!deuxS)return '';const D=a.map(r=>r[0]);return D.every(x=>x===D[0])?` sur ${D.length} × ${D[0]} m`:` de ${D[0]} à ${D[D.length-1]} m`};   /* T3 : deux séries, deux phrases différentes */
   s.blocks.forEach(b=>{const [ty,a1,a2,a3]=bk(b);
     if(ty==='ser'&&v){const df=[];(d[a1]||[]).forEach((r,i)=>{const t=parseT(r&&r.tr),row=a3[i];if(t!=null&&row)df.push(t-prevu(row[0],pctRow(row),v))});
       if(df.length>=2){const m=df.reduce((a,x)=>a+x,0)/df.length,sp=Math.max(...df)-Math.min(...df);
-        add(a1+'m',`Écart moyen aux temps prévus : ${sg(m)} s`,m>2?'lent':m<-2?'vite':'ok',Math.abs(m));
-        if(sp>4)add(a1+'s',`Écart entre la répétition la plus juste et la moins juste : ${R(sp)} s`,'irreg',sp/2)}}
+        add(a1+'m',`Écart moyen aux temps prévus${nomS(a3)} : ${sg(m)} s`,m>2?'lent':m<-2?'vite':'ok',Math.abs(m));
+        if(sp>4)add(a1+'s',`Écart entre la répétition la plus juste et la moins juste${nomS(a3)} : ${R(sp)} s`,'irreg',sp/2)}}
     if(ty==='c3'){const c=d[a1];const rg=c3reg(c),dd=c3dist(c),an=num(c&&c.v);
       if(rg!=null)add(a1+'r',`2e moitié du 3’ par rapport à la 1re : ${sg(rg)} m`,rg<-10?'fin':rg>10?'prudent':'ok',Math.abs(rg)/5);
       if(dd!=null&&an!=null)add(a1+'a',`Écart du 3’ à l’annonce : ${sg(dd-an)} m`,dd<an-10?'projHaut':dd>an+10?'projBas':'ok',Math.abs(dd-an)/5)}
@@ -268,7 +285,8 @@ function chiffres(s,d,v){const L=[];if(!s||!d)return L;const nb=[];
   });
   if(nb.length===2){const x=nb[1]-nb[0];add('nb',`2e course moins 1re : ${sg(x)} s`,x>(s.blocks.some(b=>bk(b)[0]==='m1000')?15:3)?'fin':'ok',Math.abs(x)/2)}
   return L.sort((a,b)=>b.w-a.w)}
-const esc0=t=>String(t||'').replace(/^C\d · /,'');
+/* 25/12/2026 : à l'épreuve, « C1 » et « C2 » (les deux s'appelaient « 500 m » : deux phrases identiques, deux chiffres différents) */
+const esc0=t=>{const m=/^(C\d) · /.exec(String(t||''));return m?m[1]:String(t||'')};
 /* valeur réalisée pour un objectif, lue dans la séance suivante */
 function objReal(k,dn){if(!dn||dn.st)return null;const T=x=>parseT(x);
   if(k==='p250')return T(dn.e1&&dn.e1.ps);

@@ -25,10 +25,9 @@ const heure=t=>new Date(t).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-
 function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),3000)}
 function modal(html){$('#modal-body').innerHTML=icons(html);$('#modal').classList.add('on')}
 function closeModal(){$('#modal').classList.remove('on');liveStop();if(RQ.h){clearInterval(RQ.h);RQ.h=null}QRS=null;CODE_CB=null}
-function keepScroll(fn){const y=window.scrollY;fn();window.scrollTo(0,y)}
-/* v2.11 : placer l'écran en haut d'un exercice (« haut » = l'étape en cours) ou d'un bloc de série */
-function allerA(id){const c=document.getElementById(id==='haut'?'st-'+(V.cur||0):id)||document.querySelector('section.step:not([hidden])');if(!c)return;const h=(document.querySelector('.steps')||{}).offsetHeight||0;   /* barre des étapes sur deux lignes (petit téléphone) : on arrive juste dessous */
-  if(h>72)c.style.scrollMarginTop=`calc(var(--hh,112px) + ${h+8}px)`;c.scrollIntoView({block:'start'})}
+/* mise à jour sur place (un + ou un −) : la page ne bouge pas et, depuis le 25/12/2026, les cartes ne clignotent plus à chaque appui */
+let SANS_ANIM=false;
+function keepScroll(fn){const y=window.scrollY;SANS_ANIM=true;try{fn()}finally{SANS_ANIM=false}window.scrollTo(0,y)}
 function fixP(d){['p','p2'].forEach(k=>{const p=d[k];if(!p)return;const m=num(p.mg);p.ec=(p.sd&&m!=null)?(p.sd==='av'?-m:m):'';})}
 let AC=null;
 /* v6.0 : coup de sifflet + vibration (eps-sifflet.js) ; false = l'appli bipe comme avant */
@@ -192,13 +191,16 @@ function svgQR(t){try{return DFQR.svgQR(t)}catch(e){return '<p class="warn">Trop
    (en plein soleil, la tablette met du temps à viser : la partie reste affichée tant qu'il faut). */
 function qrAnime(parts){if(RQ.h)clearInterval(RQ.h);RQ.h=null;RQ.parts=parts;RQ.i=0;
   const z=$('#rqr');if(!z)return;const n=$('#rqn');
+  if($('#rqfin'))return qrMontre();   /* séance à envoyer : les boutons sont déjà dans la fenêtre (montrerQR) */
   if(n&&parts.length>1)n.outerHTML=`<div id="rqn" class="rqn"><b id="rqi"></b><p class="small" id="rqt" style="margin:2px 0 8px"></p><div class="row" style="justify-content:center;gap:8px">
      <button class="btn" data-act="qrp" data-v="-1" id="rqprec">◀ Précédent</button><button class="btn pri" data-act="qrp" data-v="1" id="rqsuiv" style="font-weight:800">Suivant ▶</button></div></div>`;
   else if(n)n.textContent='';
   qrMontre()}
 function qrMontre(){const q=$('#rqr');if(!q||!RQ.parts)return;const N=RQ.parts.length,i=RQ.i;q.innerHTML=svgQR(RQ.parts[i]);const m=$('#rqi');if(m)m.textContent='QR '+(i+1)+' sur '+N;
-  const t=$('#rqt');if(t)t.textContent=i<N-1?'Quand la tablette du prof a bipé, touche « Suivant ».':'Le dernier : attends le grand signal de la tablette.';
-  const a=$('#rqprec'),b=$('#rqsuiv');if(a)a.disabled=i===0;if(b)b.disabled=i===N-1}
+  const t=$('#rqt');if(t)t.textContent=i<N-1?'Quand la tablette du prof a bipé, touche « Suivant ».':'Le dernier : attends le grand signal de la tablette'+($('#rqfin')?', puis touche « Terminé ».':'.');
+  const a=$('#rqprec'),b=$('#rqsuiv'),f=$('#rqfin');if(a)a.disabled=i===0;if(b)b.disabled=i===N-1;
+  if(f){f.hidden=i<N-1;b.hidden=i===N-1;a.hidden=N===1;if(N===1){m.textContent='';t.textContent='Quand la tablette du prof a donné son grand signal, touche « Terminé ».'}
+    const h=$('#rqh');if(h&&RQ.titres)h.textContent=RQ.titres[i]}}
 function qrPas(v){if(!RQ.parts)return;RQ.i=Math.max(0,Math.min(RQ.parts.length-1,RQ.i+v));qrMontre()}
 /* 19/12/2026 : saisie à la main par le prof. L'appli s'ouvre DANS l'outil prof (cadre, même adresse) : un carnet en mémoire
    pour un seul élève, rien n'est enregistré ici ; « Envoyer » renvoie la séance à l'outil prof au lieu d'afficher un QR. */
@@ -211,7 +213,9 @@ async function envoyerMain(sids){const F=fichiers(sids);if(!F.length)return toas
   const o=F[0].o;MAINP.recevoir({a:'DFE',v:1,t:'G',y:o.cycle,c:o.classe,s:o.seance,d:o.date,ts:Math.round(Date.now()/1000),gr:o.groupe,
     R:F.map(f=>({e:f.o.eleve,x:f.o.sexe,m:f.o.vmaManuelle||undefined,co:f.o.coach||undefined,cr:f.o.coachRemplacant?1:undefined,pc:f.o.parcours==='marche'?'m':undefined,D:f.o.donnees}))})}
 function bandeauMain(){return `<div class="main-bandeau"><span>✏️ <b>Saisie à la main par le prof</b> · ${esc(G.runners[0].full)} · ${esc((SBY[V.sid]||{}).n||'')}</span><span class="row" style="gap:6px"><button class="btn sm" data-act="mainannul">Annuler</button><button class="btn sm pri" data-act="mainfin">✓ Terminer et envoyer</button></span></div>`}
-async function montrerQR(sids,k){
+/* 25/12/2026 : une seule suite de QR, quel que soit le découpage (par séance, par élève, en morceaux) : « QR 2 sur 3 », un seul « Suivant »,
+   et « Terminé » seulement sur le dernier. Avant, « Terminé » était proposé dès le 1er morceau et marquait la séance envoyée. */
+async function montrerQR(sids){
   if(MAINP)return envoyerMain(sids);
   /* un QR par binôme et par séance (les séances des deux élèves) ; si c'est trop long, un QR par élève */
   if(!QRS){QRS={sids,L:[]};for(const sid of sids){const F=fichiers([sid]);if(!F.length)continue;const o=F[0].o;
@@ -220,12 +224,11 @@ async function montrerQR(sids,k){
       if(txt.length<=1800||F.length===1)QRS.L.push({titre:F.map(f=>prenomDe(f.o.eleve)).join(' & ')+' · '+SBY[sid].n,parts:morceaux(txt)});
       else for(const f of F)QRS.L.push({titre:prenomDe(f.o.eleve)+' · '+SBY[sid].n,parts:morceaux(await DFQR.encoder(qrDe(f.o)))})}}
   if(!QRS.L.length){closeModal();return toast('Rien à envoyer pour cette séance.')}
-  k=Math.max(0,Math.min(k||0,QRS.L.length-1));const Q=QRS.L[k];
-  modal(`<h2>${esc(Q.titre)} · à montrer au prof</h2><p class="muted small">QR ${k+1} sur ${QRS.L.length} · ${esc(G.classe)}</p>
-   <div class="qr" id="rqr"></div><p class="center small" id="rqn"></p>
-   <div class="row wrap" style="justify-content:space-between"><button class="btn" data-act="qrnav" data-v="${k-1}" ${k?'':'disabled'}>← Précédent</button>
-   ${k<QRS.L.length-1?`<button class="btn pri" data-act="qrnav" data-v="${k+1}">Suivant →</button>`:`<button class="btn pri" data-act="qrfin">Terminé</button>`}</div>`);
-  qrAnime(Q.parts);
+  const T=[].concat(...QRS.L.map(q=>q.parts.map(()=>q.titre)));
+  modal(`<h2 id="rqh">${esc(T[0])}</h2><p class="muted small center">À montrer au prof · ${esc(G.classe)}</p>
+   <div class="qr" id="rqr"></div><div class="rqn"><b id="rqi"></b><p class="small" id="rqt" style="margin:2px 0 8px"></p></div>
+   <div class="row rqb"><button class="btn" data-act="qrp" data-v="-1" id="rqprec">◀ Précédent</button><button class="btn pri" data-act="qrp" data-v="1" id="rqsuiv">Suivant ▶</button><button class="btn pri" data-act="qrfin" id="rqfin" hidden>✓ Terminé</button></div>`);
+  RQ.titres=T;qrAnime([].concat(...QRS.L.map(q=>q.parts)));
 }
 function telecharger(nom,texte,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([texte],{type:type||'application/json'}));a.download=nom;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
 /* Copie de secours chiffrée : seul le professeur (sa clé, reçue avec le QR de classe) peut l'ouvrir. */
@@ -329,6 +332,8 @@ const TI={seance:SV('<path d="M4 17c0-6 3-10 8-10s8 4 8 10"/><path d="M8 17c0-3.
 /* ---------- Affichage ---------- */
 let SJ=null,SJ_B=null,SJ_CY=null;
 function render(){
+  if(REC&&V.ph==='fin')recAct('x');   /* fin de séance : plus de course à venir, la récupération n'a plus rien à dire */
+  document.body.classList.toggle('sans-anim',SANS_ANIM);document.body.classList.toggle('suite',!!G&&V.tab==='seance'&&((V.cur||0)>0||V.ph==='fin'));   /* suite : dès la 2e étape, le bandeau vert du QR s'efface */
   const b=G;if(b){const vr=(ROOT.classes[b.classe]||{}).vr;(b.runners||[]).forEach(r=>{const v=vr&&vr[r.full];if(v)r.vp={v};else delete r.vp})}document.body.dataset.cy=b?cyOf(b):'';document.body.classList.toggle('home',!b);
   document.querySelectorAll('header [data-need]').forEach(x=>x.hidden=!b);
   if(!b){$('#sous').textContent='Choisis ton groupe';$('#seances').hidden=true;$('#btnSeance').hidden=true;$('#onglets').hidden=true;$('#main').innerHTML=icons(vChoix());return}
@@ -344,9 +349,9 @@ function render(){
   const ne=nonEnvoyees();
   const O=[['seance','Séance'],['moi','Moi'],['chrono','Chrono'],['groupe','Groupe'],['envoi','Envoyer']];
   if(V.tab!=='chrono'&&CH.run)chStop();
-  $('#onglets').innerHTML=O.map(o=>`<button data-tab="${o[0]}" class="${V.tab===o[0]?'ici':''}${o[0]==='envoi'&&ne.length?' alerte':''}">${TI[o[0]]}<b>${o[1]}</b></button>`).join('');
+  $('#onglets').innerHTML=O.map(o=>o[0]==='chrono'?xcOnglet():`<button data-tab="${o[0]}" class="${V.tab===o[0]?'ici':''}${o[0]==='envoi'&&ne.length?' alerte':''}">${TI[o[0]]}<b>${o[1]}</b></button>`).join('');
   $('#onglets').hidden=!b.runners.length;
-  const views={seance:sessView,moi:()=>{V.v='prog';const a=progView();V.v='cibles';return a+ciblesView()+conseilsView()},chrono:chronoView,envoi:vEnvoi,groupe:vGroupe};
+  const views={seance:()=>sessView()+xcBande(),moi:()=>{V.v='prog';const a=progView();V.v='cibles';return a+ciblesView()+conseilsView()},chrono:chronoView,envoi:vEnvoi,groupe:vGroupe};
   const rappel=ne.length&&!['envoi','groupe','seance'].includes(V.tab)&&!(ne.length===1&&ne[0].id===V.sid&&V.tab==='seance')?`<button class="nonenvoye ne1" data-tab="envoi"><span>⚠ ${ne.map(s=>s.n).join(', ')} pas encore envoyée${ne.length>1?'s':''}</span><b>Envoyer ›</b></button>`:'';
   /* v-nav : séance proposée à l'ouverture du groupe ; si on en regarde une autre, bande orange « Revenir à … » */
   if(SJ_B!==b||SJ_CY!==b.cy){SJ=V.sid;SJ_B=b;SJ_CY=b.cy}
@@ -355,13 +360,14 @@ function render(){
   document.documentElement.style.setProperty('--hh',$('header').offsetHeight+'px');
   try{sbarTitres()}catch(e){}
   try{afMaj()}catch(e){}
+  try{reposAff()}catch(e){}
   decouverteDF();
 }
 /* v1.6 : découverte guidée, une seule fois par téléphone (module commun eps-cours.js) */
 function decouverteDF(){if(DEMO||!window.EPSCours||!G||V.tab!=='seance')return;
   EPSCours.decouverte({cle:'demi-fond-eleves:decouverte',ecrans:[
    ['✏️ Qui court ?','Touche <b>ton prénom</b> en haut. Quand ton partenaire court, touche <b>« Au tour de … ▶ »</b> : chacun a ses saisies.'],
-   ['🔢 Les étapes','La barre en haut montre les étapes de la séance. La ligne <b>« ▶ À faire »</b> te dit toujours quoi faire maintenant.'],
+   ['🔢 Les étapes','La barre en haut montre les étapes de la séance : <b>touche une case</b> pour y aller. La ligne <b>« ▶ À faire »</b> s’affiche quand il reste une autre étape à remplir.'],
    ['📤 En fin de cours','Passe en <b>« Fin de séance · 5 min »</b>, remplis ton bilan, puis touche <b>« Envoyer la séance au prof »</b> et montre le QR. Tout est enregistré au fur et à mesure (<b>✓ Enregistré</b>).']]})}
 /* Plusieurs groupes sur le même appareil : une couleur différente par groupe (toujours la même pour un groupe donné) */
 const COUL_G=["#b91c1c", "#1d4ed8", "#6d28d9"];
@@ -412,7 +418,7 @@ function vGroupe(){
 /* ----- Envoyer ----- */
 function demandeBilan(act){const BM=bilansManquants(V.sid);
   return modal(`<h2>Il manque un bilan</h2><p>${BM.map(([r])=>esc(r.prenom)).join(' et ')} n’${BM.length>1?'ont':'a'} pas fait ${BM.length>1?'leur':'son'} bilan de fin de séance (1 minute).</p>
-   <div class="col">${BM.map(([r,k])=>`<button class="btn pri big" data-act="fairebilan" data-v="${k}">Faire le bilan de ${esc(r.prenom)} d’abord</button>`).join('')}
+   <div class="col">${BM.map(([r,k])=>`<button class="btn pri big" data-act="fairebilan" data-v="${k}">Faire le bilan ${deP(r.prenom)} d’abord</button>`).join('')}
    <button class="btn sm ghost" data-act="${act}" data-force="1">Envoyer quand même (fin d’heure)</button></div>`)}
 function resumeTxt(run,sid){const d=run.seances&&run.seances[sid];if(!hasData(d))return '';if(d.st)return ST_TXT[d.st];const [t,n]=tenR(run,sid);const L=[];
   if(n)L.push(t+'/'+n+' projets tenus');const rp=num((d.bl||{}).rpe);if(rp!=null)L.push('effort '+rp+'/10');if(d.ad)L.push('pratique adaptée');if(d.cx&&d.cx.n)L.push('coach remplaçant');return L.join(' · ')||'séance commencée'}
@@ -427,7 +433,7 @@ function vEnvoi(){
   const F=fichiers([sid]);const autres=nonEnvoyees().filter(x=>x.id!==sid);
   return `<section class="card"><h2>Fin de séance ${s.n}</h2><p class="muted small">${esc(s.t)}</p>${F.length&&sessState(b,sid)==='sent'?AVT('bravo','Séance envoyée. Bravo, à la prochaine !'):''}<ul class="envoi">${lignes}</ul>
    ${b.runners.some(r=>!hasData(r.seances&&r.seances[sid]))?'<p class="warn small">Chaque élève remplit sa séance (son prénom en haut de l’écran Séance). Un absent ? Marque-le « absent » : le prof le saura.</p>':''}
-   ${BM.length?`<div class="bmanque"><b>Il manque le bilan de ${BM.map(([r])=>esc(r.prenom)).join(' et de ')} (1 minute).</b>${BM.map(([r,k])=>`<button class="btn pri" data-act="fairebilan" data-v="${k}">Faire le bilan de ${esc(r.prenom)}</button>`).join('')}</div>`:''}
+   ${BM.length?`<div class="bmanque"><b>Il manque le bilan ${BM.map(([r])=>deP(r.prenom)).join(' et ')} (1 minute).</b>${BM.map(([r,k])=>`<button class="btn pri" data-act="fairebilan" data-v="${k}">Faire le bilan ${deP(r.prenom)}</button>`).join('')}</div>`:''}
    <div class="gros"><button class="btn pri big" data-act="qr" ${F.length?'':'disabled'}>▦ Montrer le QR au prof</button>${ev.qr?`<p class="ok small">✓ QR montrés à ${heure(ev.qr)}</p>`:''}
    <button class="btn big" data-act="enligne" ${F.length?'':'disabled'}>☁️ Envoyer en ligne</button>${ev.fichier?`<p class="ok small">✓ envoyée à ${heure(ev.fichier)}</p>`:''}
    ${recuProf(b,sid)?'<p class="recuprof">✓ Reçue par le professeur</p>':(ev.qr||ev.fichier)?'<p class="muted small center">Réception pas encore confirmée : elle s’affichera ici quand vous scannerez le QR de la classe au prochain cours.</p>':''}
@@ -436,6 +442,34 @@ function vEnvoi(){
     <div class="row wrap"><button class="btn sm pri" data-act="enligneTout">Tout envoyer en ligne</button><button class="btn sm" data-act="qrTout">QR codes de rattrapage</button></div></section>`:''}
   `;
 }
+
+/* ---------- 25/12/2026 : se déplacer dans la séance ---------- */
+/* même liste d'étapes chez deux élèves ? (non entre un coureur et un marcheur) */
+const memesEtapes=(i,j)=>{const k=x=>stepList(sessFor(G.runners[x],V.sid)).map(npKey).join(' ');return k(i)===k(j)};
+/* saisies d'un autre élève : on reste à la même étape (avant, les onglets du haut ramenaient à l'échauffement) ;
+   si ses étapes ne sont pas les mêmes, on ouvre la première qu'il lui reste à remplir */
+function versCoureur(i){const pareil=i===(V.ri||0)||memesEtapes(i,V.ri||0);V.ri=i;
+  if(!pareil){const d=sd(G.runners[i],V.sid),k=stepList(sessFor(G.runners[i],V.sid)).findIndex(B=>!stepDone(B,d));V.cur=k<0?0:k}return pareil}
+/* haut de l'étape juste sous ce qui reste collé en haut de l'écran (barre, étapes, récupération). Avant, on visait la barre des
+   étapes : une fois collée, sa position ne veut plus rien dire, et l'élève arrivait un à deux écrans sous le titre. */
+function hautUtile(){try{if(REC)recAff()}catch(e){}const st=$('.steps'),rb=document.getElementById('recband');
+  return Math.max($('header').offsetHeight+(st?st.offsetHeight:0),rb?rb.offsetHeight:0)+8}
+const amener=el=>{const haut=hautUtile();window.scrollTo(0,Math.max(0,el.getBoundingClientRect().top+window.scrollY-haut))};
+/* deux passages : le bandeau du QR du jour s'ajoute juste après l'affichage et pousse la page (Safari ne compense pas) */
+const poser=f=>{f();requestAnimationFrame(f)};
+function versEtape(id){poser(()=>{const c=document.getElementById(id||'st-'+(V.cur||0));if(c)amener(c)})}
+/* « au tour de … » sous une course : si la prochaine course à noter du partenaire n'est pas à l'écran, on y va
+   (la 1re de son bloc, et non la dernière, à la hauteur de laquelle le bouton a été touché).
+   Plus rien à courir : on montre « Étape N › » (l'élève tombait sur « Fin de séance » alors qu'il restait des étapes). */
+function versCourse(id){poser(()=>{const c=document.getElementById(id);if(!c)return;const x=c.querySelector('.srow.afaire'),n=x||c.querySelector('.stepnav')||c.nextElementSibling||c,
+  haut=hautUtile(),r=n.getBoundingClientRect(),o=$('#onglets'),bas=innerHeight-(o?o.offsetHeight:0);if(r.top>=haut&&r.bottom<=bas)return;
+  if(x)amener(x);else window.scrollTo(0,Math.max(0,r.top+window.scrollY-(haut+bas)/2))})}
+/* saisies communes au binôme : contrat de tours (S1) et temps du relais 5 km (T1), au clavier comme avec les boutons */
+function recopie(i,path){const rel=path==='rlv'||path==='rlt';if(!rel&&!/^ct\./.test(path||''))return;const d=sd(G.runners[i],V.sid);
+  G.runners.forEach((r,j)=>{if(j===i||isM(r))return;const o=sd(r,V.sid);if(!rel){o.ct=JSON.parse(JSON.stringify(d.ct||{}));return}
+    if(o.st)return;if(d[path]==null||d[path]==='')delete o[path];else o[path]=d[path]})}
+/* temps d'une course noté à la main : l'heure sert de départ à la récupération de ce coureur */
+function arriveeNotee(d,path){if(!MAINP&&/^\w+\.(t|ft|fp)$/.test(path||''))marqueArr(V.sid,d,path.split('.')[0])}
 
 /* ---------- Évènements ---------- */
 document.addEventListener('click',async e=>{
@@ -472,7 +506,7 @@ document.addEventListener('click',async e=>{
   /* navigation */
   if(ds.tab){V.tab=ds.tab;if(ds.tab==='seance'){V.cur=V.cur||0}render();return window.scrollTo(0,0)}
   if(ds.sess){closeModal();V.sid=ds.sess;V.tab='seance';V.ri=0;V.cur=0;V.ph='piste';V.presOpen=false;G.jours[today()]=V.sid;save();render();return window.scrollTo(0,0)}
-  if(ds.ri)return keepScroll(()=>{V.ri=+ds.ri;V.cur=0;render()});
+  if(ds.ri)return keepScroll(()=>{versCoureur(+ds.ri);render()});
   if(ds.ph){V.ph=ds.ph;V.cur=0;V.tab='seance';render();return window.scrollTo(0,0)}
   if(ds.sx){t.parentNode.querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));t.classList.add('on');return}
   /* saisie de séance (repris du carnet v12) */
@@ -483,7 +517,7 @@ document.addEventListener('click',async e=>{
        Avant : la valeur de départ était posée quel que soit le bouton, puis effacée si elle égalait la VMA mesurée : boutons sans effet. Sans VMA mesurée : 12. */
     if(ds.stp==='vj'&&cur==null){const m=vmaOf(rv,V.sid),p=Math.abs(dl_)||VJ_PAS;if(m!=null)nv=dl_>0?(Math.floor(m/p+1e-6)+1)*p:(Math.ceil(m/p-1e-6)-1)*p}if(o.mn!=null)nv=Math.max(o.mn,nv);if(o.mx!=null)nv=Math.min(o.mx,nv);nv=R(nv*10)/10;
     setPath(d,ds.stp,isT?fT(nv):String(nv).replace('.',','));if(ds.stp==='vj'){const m=vmaOf(rv,V.sid);if(m!=null&&Math.abs(nv-m)<0.05)delete d.vj}
-    if(ds.bin&&ds.rn!=null)G.runners.forEach((r,j)=>{if(j!==+ds.rn){const dd=sd(r,V.sid);dd.ct=JSON.parse(JSON.stringify(d.ct||{}))}});   /* v4.3 : contrat d'équipe recopié */
+    recopie(ds.rn!=null?+ds.rn:(V.ri||0),ds.stp);arriveeNotee(d,ds.stp);   /* v4.3 : contrat d'équipe recopié */
     fixP(d);saveS();return keepScroll(render)}
   if(ds.set!==undefined&&V.tab==='seance'){const d=ds.rn!=null?sd(G.runners[+ds.rn],V.sid):curD();let val=ds.v;if(getPath(d,ds.set)===val&&!ds.set.startsWith('bl.cr'))val='';setPath(d,ds.set,val);fixP(d);saveS();return keepScroll(render)}
   if(ds.tog&&V.tab==='seance'){const d=ds.rn!=null?sd(G.runners[+ds.rn],V.sid):curD();const x=d[ds.tog]=d[ds.tog]||[];const i=x.indexOf(ds.v);const met=i<0;
@@ -497,9 +531,10 @@ document.addEventListener('click',async e=>{
   if(ds.sugg!==undefined&&V.tab==='seance'){const d=curD(),F=ds.fld||'bl.con';const c=getPath(d,F)||'';if(c.includes(ds.sugg))setPath(d,F,c.replace(ds.sugg,'').replace(/^\s*[;·]\s*|\s*[;·]\s*$/g,'').replace(/\s*;\s*;\s*/,' ; '));else setPath(d,F,(c?c.trim()+' ; ':'')+ds.sugg);saveS();return keepScroll(render)}
   if(ds.tourn!==undefined&&V.tab==='seance'){
     /* v6.1 : « Faite · au tour de … » : la fraction est marquée faite chez le coureur, puis on passe au partenaire */
-    if(ds.tf){const d=curD();ds.tf.split(',').forEach(x=>{const [k,i]=x.split('.');d[k]=d[k]||[];d[k][+i]=Object.assign({},d[k][+i]||{},{ok:1})});saveS()}
-    V.ri=+ds.tourn;if(ds.vers){const st=t.closest('section.step');render();allerA(ds.vers==='haut'&&st?st.id:ds.vers);return}return keepScroll(render)}
-  if(ds.tfoff&&V.tab==='seance'){const d=curD();ds.tfoff.split(',').forEach(x=>{const [k,i]=x.split('.');if(d[k]&&d[k][+i])delete d[k][+i].ok});saveS();return keepScroll(render)}
+    if(ds.tf){const d=curD(),[k,i]=ds.tf.split('.');d[k]=d[k]||[];d[k][+i]=Object.assign({},d[k][+i]||{},{ok:1});saveS()}
+    const et=t.classList.contains('alt-sw')?t.closest('section.step'):null,bas=t.classList.contains('bas');if(!versCoureur(+ds.tourn)){render();return versEtape()}
+    keepScroll(render);return !et?undefined:bas?versEtape(et.id):versCourse(et.id)}   /* bouton du bas : on remonte au titre de la même étape chez le camarade */
+  if(ds.tfoff&&V.tab==='seance'){const d=curD(),[k,i]=ds.tfoff.split('.');if(d[k]&&d[k][+i])delete d[k][+i].ok;saveS();return keepScroll(render)}
   if(ds.np!==undefined&&V.tab==='seance'){const d=curD();const x=d.np=d.np||[];const i=x.indexOf(ds.np);
     if(i>=0){x.splice(i,1);if(d.npc)delete d.npc[ds.np];saveS();return keepScroll(render)}
     /* « Passer » : on demande toujours pourquoi (le prof le voit dans le suivi) */
@@ -519,8 +554,7 @@ document.addEventListener('click',async e=>{
   if(ds.pls!==undefined){poulsLibre();return}
   if(ds.rc!==undefined){recAct(ds.rc);return}
   if(ds.cur!==undefined&&V.tab==='seance'&&V.ph!=='fin'&&+ds.cur>(V.cur||0)){try{const s0=SBY[V.sid],L=stepList(s0),B=L[V.cur||0];if(B){const t=recDuree(V.sid,B);if(t>0)recStart(t);else if(t==null&&!NO_DECO.includes(B[0])&&!RESULT.includes(B[0]))recStart(180)}}catch(e){}}
-  /* v2.11 : on vise l'exercice, pas la barre des étapes : collée en haut de l'écran, elle laissait l'élève en bas de l'exercice suivant */
-  if(ds.cur!==undefined){V.cur=+ds.cur;render();allerA('haut');return}
+  if(ds.cur!==undefined){V.cur=+ds.cur;render();return versEtape()}
   if(ds.pc!==undefined){const r=G.runners[+ds.pc];if(r){r.pc=r.pc==='m'?'':'m';V.cur=0;save();render()}return}
   if(ds.ad!==undefined&&V.tab==='seance'){const r=G.runners[+ds.ad],d=sd(r,V.sid);if(d.ad)delete d.ad;else d.ad='1';saveS();return keepScroll(render)}
   if(ds.live){const [k,key]=ds.live.split('|');return liveOpen(k,key)}
@@ -557,9 +591,8 @@ document.addEventListener('click',async e=>{
     case 'finseance':V.tab='envoi';render();return window.scrollTo(0,0);
     /* envoi */
     case 'fairebilan':closeModal();V.ri=+v;V.ph='fin';V.cur=0;V.tab='seance';render();return window.scrollTo(0,0);
-    case 'qr':if(!ds.force&&bilansManquants(V.sid).length)return demandeBilan('qr');QRS=null;return montrerQR([V.sid],0);
-    case 'qrTout':QRS=null;return montrerQR(nonEnvoyees().map(s=>s.id),0);
-    case 'qrnav':return montrerQR(QRS?QRS.sids:[V.sid],+v);
+    case 'qr':if(!ds.force&&bilansManquants(V.sid).length)return demandeBilan('qr');QRS=null;return montrerQR([V.sid]);
+    case 'qrTout':QRS=null;return montrerQR(nonEnvoyees().map(s=>s.id));
     case 'qrp':return qrPas(+v);
     case 'mainfin':return envoyerMain([V.sid]);
     case 'mainannul':if(confirm('Abandonner cette saisie ?'))MAINP.annuler();return;
@@ -615,7 +648,7 @@ document.addEventListener('input',e=>{const el=e.target;if(!G)return;
   if(el.classList&&el.classList.contains('rpeR'))majRpe(el);
   if(['cvma','cpct','csec','cdist'].includes(el.id)){const v=num(el.value);if(el.id==='cvma')CALC.vma=v;if(el.id==='cpct')CALC.pct=v;if(el.id==='csec')CALC.sec=v;if(el.id==='cdist')CALC.dist=v;
     document.querySelectorAll('[data-cpct]').forEach(b=>b.classList.toggle('on',+b.dataset.cpct===CALC.pct));return calcOut()}
-  if(el.dataset.p&&V.tab==='seance'){const r=G.runners[el.dataset.rn!=null?+el.dataset.rn:(V.ri||0)],d=sd(r,V.sid);setPath(d,el.dataset.p,el.value);fixP(d);
+  if(el.dataset.p&&V.tab==='seance'){const r=G.runners[el.dataset.rn!=null?+el.dataset.rn:(V.ri||0)],d=sd(r,V.sid);setPath(d,el.dataset.p,el.value);fixP(d);recopie(G.runners.indexOf(r),el.dataset.p);arriveeNotee(d,el.dataset.p);
     if(el.dataset.p==='vj'){const m=vmaOf(r,V.sid),x=num(el.value);if(x==null||(m!=null&&Math.abs(x-m)<0.05))delete d.vj}saveS();if(el.dataset.rr)keepScroll(render)}
   if(el.dataset.vm!==undefined){G.runners[+el.dataset.vm].vmaManuelle=el.value;save()}
 });
@@ -636,8 +669,11 @@ function rendreApres(src){clearTimeout(RA_T);RA_T=setTimeout(()=>{
 /* 24/12/2026 : « 28,4 » lu sur un chronomètre = 28 s (avant : compris 28 min 04 s). Seulement si le temps compris dépasse le
    maximum possible de la case et que la valeur en secondes, elle, est possible : « 1,52 » reste 1’52. */
 function tempsEnSecondes(el){const b=el.parentElement&&el.parentElement.querySelector('[data-tm="1"][data-o]');if(!b)return null;
-  const t=String(el.value||'').trim();if(!/^\d{1,3}[.,]\d{1,2}$/.test(t))return null;
-  const o=JSON.parse(b.dataset.o||'{}'),lu=parseT(t),n=parseFloat(t.replace(',','.'));
+  const t=String(el.value||'').trim(),o=JSON.parse(b.dataset.o||'{}');
+  /* 25/12/2026 : « 28 » dans une case qui commence à 10’ = 28 minutes (relais 5 km), pas 28 secondes */
+  if(/^\d{1,2}$/.test(t)&&o.mn!=null&&+t<o.mn&&+t*60>=o.mn&&(o.mx==null||+t*60<=o.mx))return fT(+t*60);
+  if(!/^\d{1,3}[.,]\d{1,2}$/.test(t))return null;
+  const lu=parseT(t),n=parseFloat(t.replace(',','.'));
   if(o.mx==null||lu==null||lu<=o.mx||n>o.mx||n<(o.mn||0)*0.8)return null;return fT(n)}
 document.addEventListener('change',async e=>{const el=e.target;
   if(el.classList&&el.classList.contains('rpeR')&&V.tab==='seance')return keepScroll(render);
@@ -656,13 +692,13 @@ document.addEventListener('change',async e=>{const el=e.target;
   /* v6.6 : « Ma VMA du jour » tapée à la main : vide, 0, négative ou illisible → on revient à la VMA mesurée ; hors bornes → ramenée à 6 ou 24 km/h */
   if(el.dataset.p==='vj'&&V.tab==='seance'){const r=G.runners[el.dataset.rn!=null?+el.dataset.rn:(V.ri||0)],d=sd(r,V.sid),x=num(el.value),m=vmaOf(r,V.sid);
     if(x==null||x<=0)delete d.vj;else{const y=R(Math.min(VJ_MAX,Math.max(VJ_MIN,x))*10)/10;if(m!=null&&Math.abs(y-m)<0.05)delete d.vj;else d.vj=String(y).replace('.',',')}saveS()}
-  if(el.dataset.p&&V.tab==='seance'){const t=tempsEnSecondes(el);if(t){const d=sd(G.runners[el.dataset.rn!=null?+el.dataset.rn:(V.ri||0)],V.sid);toast('« '+el.value+' » lu comme '+t.replace('"',' secondes'));el.value=t;setPath(d,el.dataset.p,t);fixP(d);saveS()}}
+  if(el.dataset.p&&V.tab==='seance'){const t=tempsEnSecondes(el);if(t){const d=sd(G.runners[el.dataset.rn!=null?+el.dataset.rn:(V.ri||0)],V.sid);toast('« '+el.value+' » lu comme '+t.replace('"',' secondes'));el.value=t;setPath(d,el.dataset.p,t);fixP(d);recopie(el.dataset.rn!=null?+el.dataset.rn:(V.ri||0),el.dataset.p);saveS()}}
   if((el.dataset.p&&V.tab==='seance')||el.dataset.vm!==undefined)return el.tagName==='SELECT'?keepScroll(render):rendreApres(el);
 });
 /* balayage gauche / droite pour changer d'étape (mode une étape à la fois) */
 let SW=null;document.addEventListener('touchstart',e=>{if(!G||V.tab!=='seance'||!oneMode()||e.touches.length!==1||e.target.closest('.tw,input,textarea,.stp,.reps,#modal,.strip'))return SW=null;SW={x:e.touches[0].clientX,y:e.touches[0].clientY}},{passive:true});
 document.addEventListener('touchend',e=>{if(!SW)return;const t=e.changedTouches[0],dx=t.clientX-SW.x,dy=t.clientY-SW.y;SW=null;if(Math.abs(dx)<80||Math.abs(dy)>50)return;
-  const n=stepList(sessFor(G.runners[V.ri||0],V.sid)).length;const c=Math.max(0,Math.min(n-1,(V.cur||0)+(dx<0?1:-1)));if(c!==V.cur){V.cur=c;render();allerA('haut')}},{passive:true});   /* v2.11 : comme « Étape N › », on arrive en haut de l'exercice */
+  const n=stepList(sessFor(G.runners[V.ri||0],V.sid)).length;const c=Math.max(0,Math.min(n-1,(V.cur||0)+(dx<0?1:-1)));if(c!==V.cur){V.cur=c;render();versEtape()}},{passive:true});
 $('#modal').addEventListener('click',e=>{if(e.target.id==='modal'&&!(LIVE&&LIVE.t0&&LIVE.stage!=='done')&&!CODE_CB)closeModal()});
 /* ---------- hors ligne et mises à jour ---------- */
 function showUpd(){const u=$('#upd');if(!u)return;u.innerHTML=`Nouvelle version de l’appli installée. <button class="btn sm" data-act="reload">Recharger</button>`;u.classList.add('on')}
@@ -693,7 +729,7 @@ if(window.EPSCode)EPSCode.eleve({qrRelai:async o=>DFQR.svgQR(await DFQR.encoder(
   ouvrir:s=>{if(!G)return;V.sid=s;SJ=s;SJ_B=G;SJ_CY=G.cy;   /* 24/12/2026 : le QR décide de la séance du jour : plus de bande « Tu regardes la S3 · Revenir à la S1 » */
     V.tab='seance';V.ri=0;V.cur=0;V.ph='piste';V.presOpen=false;G.jours=G.jours||{};G.jours[today()]=s;save();render()},
   cleObligatoire:true,qrApp:'DFE',scanner:v=>scannerQR(async o=>{classeQR(o);await v(o);return recevoirClasse(o)},'QR du jour','Scanne le QR affiché par le professeur : la séance s’ouvre.','Ce QR n’est pas un QR de cette appli. Demande le QR du jour à ton professeur.'),
-  actif:()=>!!G&&['seance','moi','chrono'].includes(V.tab),libreSel:'[data-tab],[data-ph],[data-ri],[data-sess],[data-cur],[data-calc]',libre:['calc','closem','qrnav','qrp'],demo:()=>DEMO});
+  actif:()=>!!G&&['seance','moi','chrono'].includes(V.tab),libreSel:'[data-tab],[data-ph],[data-ri],[data-sess],[data-cur],[data-calc],[data-xc="ferme"]',libre:['calc','closem','qrnav','qrp'],demo:()=>DEMO});
 
 /* ---------- minuteur d'échauffement (réglable, bip à la fin) ---------- */
 let WT=null;
@@ -715,6 +751,12 @@ function wTimer(o){
 new MutationObserver(()=>{if(WT&&document.getElementById('wtimer')&&document.getElementById('wtimer').hidden)wAff()}).observe(document.getElementById('main')||document.body,{childList:true,subtree:true});
 
 /* ---------- chrono d'exercice (un seul, partagé par les cartes) ---------- */
+/* 25/12/2026 : l'horloge au cœur, posée sur la page en bas à gauche, cachait un texte dans 63 % des positions de défilement
+   (24 % à droite). Elle est devenue l'onglet « Chrono » : on le touche, la bande chrono + pouls s'ouvre au-dessus de la barre ;
+   bande fermée et chrono lancé, l'onglet affiche le temps. Le chrono de classe s'ouvre depuis la bande. */
+const xcTemps=()=>{const v=Math.floor(xcVal());return Math.floor(v/60)+':'+String(v%60).padStart(2,'0')},xcEtat=()=>XC.run?'marche':XC.acc?'pause':'zero';
+function xcOnglet(){const e=xcEtat(),o=XC.ouvert&&V.tab==='seance';
+  return `<button type="button" class="xcn ${e}${o?' ouvert':''}${V.tab==='chrono'?' ici':''}" data-xc="onglet" aria-expanded="${o}" aria-controls="xcb" aria-label="Chronomètre et pouls">${XC_ICO.ch.replace('<svg ','<svg class="ico" ')}<b>${e==='zero'?'Chrono':xcTemps()}</b></button>`}
 const XC={t0:0,acc:0,run:false,h:0};
 const xcVal=()=>XC.acc+(XC.run?(Date.now()-XC.t0)/1000:0);
 function xcAff(){const v=xcVal(),m=Math.floor(v/60),sec=v-m*60;const t=m+':'+(sec<10?'0':'')+sec.toFixed(1).replace('.',',');
@@ -722,21 +764,19 @@ function xcAff(){const v=xcVal(),m=Math.floor(v/60),sec=v-m*60;const t=m+':'+(se
   /* v6.7 : état visible (en marche / en pause / à zéro) ; le bouton n'est réécrit que si l'état change,
      jamais toutes les 100 ms (sinon un appui pendant la réécriture pouvait être perdu) */
   const e=XC.run?'marche':(XC.acc?'pause':'zero'),lb=XC.run?'Pause':(XC.acc?'Reprendre':'Démarrer');
-  document.querySelectorAll('.xchr').forEach(c=>{c.classList.toggle('marche',e==='marche');c.classList.toggle('pause',e==='pause');if(c.classList.contains('flotte')){c.classList.toggle('plein',!!XC.plein);c.classList.toggle('ouvert',!!XC.ouvert)}});
+  document.querySelectorAll('.xchr').forEach(c=>{c.classList.toggle('marche',e==='marche');c.classList.toggle('pause',e==='pause');if(c.classList.contains('flotte')){c.classList.toggle('long',v>=600);c.classList.toggle('plein',!!XC.plein);c.classList.toggle('ouvert',!!XC.ouvert)}});
   document.body.classList.toggle('xc-plein',!!XC.plein&&!!document.querySelector('.xchr.flotte'));
+  const n=document.querySelector('#onglets .xcn');if(n){const o=!!XC.ouvert&&V.tab==='seance',l=n.querySelector('b'),x=e==='zero'?'Chrono':xcTemps();
+    ['marche','pause','zero'].forEach(c=>n.classList.toggle(c,c===e));n.classList.toggle('ouvert',o);if(n.getAttribute('aria-expanded')!==String(o))n.setAttribute('aria-expanded',o);if(l.textContent!==x)l.textContent=x}
   document.querySelectorAll('[data-xc="go"]').forEach(b=>{if(b.dataset.e===e)return;b.dataset.e=e;
     if(b.closest('.flotte')){b.innerHTML=XC.run?XC_ICO.pause:XC_ICO.play;b.title=lb;b.setAttribute('aria-label',lb+' le chronomètre')}else b.textContent=lb});
   document.querySelectorAll('[data-xc="r"]').forEach(b=>{b.disabled=e==='zero'})}
 function xcAct(a){if(a==='go'){if(XC.run){XC.acc=xcVal();XC.run=false;clearInterval(XC.h)}else{XC.t0=Date.now();XC.run=true;clearInterval(XC.h);XC.h=setInterval(xcAff,100)}xcGarder()}
   if(a==='r'){XC.run=false;XC.acc=0;clearInterval(XC.h);xcGarder()}
-  /* v6.42 : réduit en petite horloge en bas à gauche ; on la touche pour ouvrir le chrono */
-  if(a==='ouvre')XC.ouvert=true;if(a==='ferme')XC.ouvert=false;
+  /* onglet « Chrono » : ouvre ou ferme la bande ; depuis un autre onglet, on revient à la séance, bande ouverte */
+  if(a==='onglet'){const la=V.tab==='seance';XC.ouvert=la?!XC.ouvert:true;if(!la){V.tab='seance';render();window.scrollTo(0,0)}}
+  if(a==='ferme')XC.ouvert=false;
   if(a==='plein')return xcPlein(true);if(a==='min')return xcPlein(false);xcAff()}
-/* 24/12/2026 : la petite horloge flottante s'efface quand elle se pose sur la barre des étapes (chrono à zéro seulement) */
-function xcCede(){const f=document.querySelector('.xchr.flotte'),b=document.querySelector('.steps.sb2');if(!f)return;
-  let c=false;if(b&&!XC.run&&!XC.acc&&!XC.ouvert&&!XC.plein){const r=f.getBoundingClientRect(),q=b.getBoundingClientRect();c=q.top<r.bottom&&q.bottom>r.top&&q.left<r.right&&q.right>r.left}
-  f.classList.toggle('cede',c)}
-window.addEventListener('scroll',xcCede,{passive:true});window.addEventListener('resize',xcCede);
 /* v6.9 : le chrono survit à un rechargement de la page ou à la fermeture de l'onglet (état gardé sur l'appareil,
    calé sur l'heure réelle ; ignoré au-delà de 4 h). Clé préfixée : toutes les applis partagent le même stockage. */
 const XC_CLE='demi-fond-eleves:chrono-flottant';
@@ -789,13 +829,23 @@ function recAct(a){if(!REC)return;if(a==='x'){clearInterval(REC.h);REC=null;cons
 function recAff(){const main=document.getElementById('main');if(!REC||!main)return;if(V.tab!=='seance'){return}
   let b=document.getElementById('recband');if(!b){b=document.createElement('div');b.id='recband';main.prepend(b)}
   const r=Math.ceil(recReste()),t=Math.floor(r/60)+':'+String(r%60).padStart(2,'0');
-  if(r<=0&&!REC.bip){REC.bip=true;if(!(LIVE&&LIVE.stage==='run')&&!SIF('reprise'))wBip()}
+  if(r<=0&&!REC.bip){REC.bip=true;if(!(LIVE&&LIVE.stage==='run')&&!SIF('reprise'))wBip()}   /* pas de sifflet pendant qu'un camarade est chronométré */
   const html=`<div class="recband ${r<=0?'fini':''}"><span>${r<=0?'Récupération finie : on repart !':'Récupération '+Math.round(REC.tot/60*2)/2+'’'}${r>0&&REC.cons?'<small style="display:block;font-weight:600">'+REC.cons+'</small>':''}</span><b>${t}</b><span class="rb"><button type="button" class="chip sm" data-rc="m">−30 s</button><button type="button" class="chip sm" data-rc="p">+30 s</button><button type="button" class="chip sm" data-rc="x" aria-label="Fermer">✕</button></span></div>
    ${REC.pouls?`<div class="poulsl"><button type="button" class="poulsgo" data-rc="pl">❤ Mon pouls (15 s)</button><button type="button" class="chip sm" data-rc="np">Plus tard</button></div>`:''}`;
   if(b.dataset.h!==html){b.innerHTML=html;b.dataset.h=html}}
-new MutationObserver(()=>{if(REC&&V.tab==='seance'&&!document.getElementById('recband'))recAff();if(XC.plein&&!document.querySelector('.xchr.flotte'))xcPlein(false);else if(document.querySelector('.xchr'))xcAff();xcCede()}).observe(document.getElementById('main')||document.body,{childList:true});
+new MutationObserver(()=>{if(REC&&V.tab==='seance'&&!document.getElementById('recband'))recAff();if(XC.plein&&!document.querySelector('.xchr.flotte'))xcPlein(false);else if(document.querySelector('.xchr'))xcAff()}).observe(document.getElementById('main')||document.body,{childList:true});
+/* 25/12/2026 : 10’ entre deux courses de l'épreuve, un minuteur par coureur (vues.js, REPOS) ; signal une seule fois, jamais pendant
+   que l'autre est chronométré (on croirait à un coup de sifflet) */
+const REPOS_DIT={};
+function reposAff(){document.querySelectorAll('.repos-l').forEach(p=>{const r=Math.ceil((+p.dataset.repos-Date.now())/1000),q=p.dataset.qui,fini=r<=0,
+  a=fini?q+' peut repartir':'Récupération · '+q,b=fini?'✓':Math.floor(r/60)+':'+String(r%60).padStart(2,'0'),[x,y]=p.children;
+  if(x.textContent!==a)x.textContent=a;if(y.textContent!==b)y.textContent=b;p.classList.toggle('fini',fini)})}
+setInterval(()=>{if(!G||!REPOS[V.sid])return;reposAff();
+  G.runners.forEach(r=>Object.keys(REPOS[V.sid]).forEach(c=>{const f=finRepos(r,V.sid,c),dt=f?Date.now()-f:-1,k=r.id+f;if(dt<0||REPOS_DIT[k])return;REPOS_DIT[k]=1;
+    if(dt>15000)return;if(LIVE&&LIVE.stage==='run'){try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}return}
+    if(!SIF('reprise'))wBip();toast(r.prenom+' : 10’ de récupération, à toi de repartir.')}))},1000);
 /* pouls libre : bouton ❤ et carte de récupération ; la mesure est gardée dans la séance du coureur affiché */
 function poulsLibre(){if(!window.EPSPouls||!G||!V.sid)return toast('Prise de pouls indisponible.');const ri=V.ri||0,run=G.runners[ri];
-  EPSPouls.ouvrir({titre:'Pouls de '+run.prenom,note:'Mesure tout de suite après l’effort : le pouls baisse vite.',recup:true,
+  EPSPouls.ouvrir({titre:'Pouls '+(voyelle(run.prenom)?'d’':'de ')+run.prenom,note:'Mesure tout de suite après l’effort : le pouls baisse vite.',recup:true,
     onFC:v=>{const d=sd(run,V.sid);(d.pls=d.pls||[]).push({h:Date.now(),fc:v,et:(V.cur||0)+1});saveS();toast('Pouls noté : '+v+' /min')},
     onRecup:(fc,rec)=>{const d=sd(run,V.sid);const x=(d.pls||[])[(d.pls||[]).length-1];if(x){x.fcr=rec;saveS()}}})}

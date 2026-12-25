@@ -12,7 +12,9 @@ const BAR={notes:[0.3,0.6,1,1.3,1.6,2,2.3,2.6,3,3.3,3.6,4,4.3,4.6,5,5.3,5.6,6,6.
  G500:['2’40','2’36','2’32','2’28','2’24','2’20','2’16','2’12','2’08','2’02','1’58','1’52','1’48','1’44','1’41','1’38','1’36','1’34','1’32','1’30','1’28','1’26','1’25','1’23'],
  F130:[243,250,258,265,273,280,288,295,303,310,318,325,332,340,347,355,362,370,377,385,392,400,407,415],
  G130:[315,325,335,345,355,365,375,385,395,405,415,425,435,445,455,465,475,485,495,505,515,525,535,545]};
-/* ---- Seconde : 8 séances ---- */
+/* ---- Seconde : 8 séances ----
+   Série : ['ser', clé, titre, [[distance, % de la vitesse de référence, récupération], …], {bloc:2}] ; bloc = nombre de fractions
+   enchaînées par le même coureur avant de passer la main (l'écran de cours dit la même chose). */
 const SESS_S=[
  {id:'s1',n:'S1',t:'Challenges du binôme – ma VMA',goal:'j’annonce mes 3 allures à 1 plot près, notre binôme tient son contrat de tours et je connais ma vitesse sur 3’ (provisoire).',
   crit:['Les 3 allures sont bien différentes','Même vitesse sur les 6 minutes','Parle encore pendant le footing'],blocks:['warm','al4','ct','ann','grp']},
@@ -21,7 +23,7 @@ const SESS_S=[
  {id:'s3',n:'S3',t:'Le 3’ au plot et le premier projet',goal:'mes 125 m sont à 2 s de mon temps annoncé, mon 3’ est régulier et mon 1’30 arrive à moins de 15 m de mon projet.',
   crit:['Annonce un temps réaliste sur 125 m','Respecte le passage à 1’30 du 3’','Accélère dans les 20 dernières secondes'],blocks:['warm',['ser','s','12 × 125 m à l’allure de ton 1’30, en alternance',Array.from({length:12},(_,i)=>[125,105,i<11?'alternance':''])],['c3','c3','Le 3’ au plot'],['p130','p','1’30 avec projet']]},
  {id:'s4',n:'S4',t:'Tenir son projet fatigué',goal:'mon 1’30, fait 6 min après le 3’, arrive en zone 3 ou 4, et je tiens mes 400 m et 200 m fatigué.',
-  crit:['Fait sa récupération active','Ajuste son projet avec le coach','Tient les 200 m après les 400 m'],blocks:['warm',['c3','c3','Le 3’ au plot'],['p130','p','1’30 avec projet, 6 min après le 3’'],['ser','s','2 × (400 m + 200 m) : l’épreuve en miniature',[[400,100,'1’'],[200,108,'5’'],[400,100,'1’'],[200,108,'']]],['txt','aj','J’ai ajusté mon projet parce que…']]},
+  crit:['Fait sa récupération active','Ajuste son projet avec le coach','Tient les 200 m après les 400 m'],blocks:['warm',['c3','c3','Le 3’ au plot'],['p130','p','1’30 avec projet, 6 min après le 3’'],['ser','s','2 × (400 m + 200 m) : l’épreuve en miniature',[[400,100,'1’'],[200,108,'5’'],[400,100,'1’'],[200,108,'']],{bloc:2}],['txt','aj','J’ai ajusté mon projet parce que…']]},
  {id:'s5',n:'S5',t:'Régularité sur 3’',goal:'mes 300 m sont à 2 s près et mes deux 3’ ont moins de 20 m d’écart.',
   crit:['Mêmes temps sur les 6 × 300 m','Écoute les temps de passage','2e 3’ à l’allure annoncée'],blocks:['warm',['ser','s','6 × 300 m réguliers, en alternance',[[300,95,'3’'],[300,95,'3’'],[300,95,'3’'],[300,95,'3’'],[300,95,'3’'],[300,95,'']]],['c3','c3','3’ n°1'],['c3','c3b','3’ n°2 à l’allure annoncée'],'ec2',['p130','p','1’30 avec projet']]},
  {id:'s6',n:'S6',t:'Épreuve blanche – 3’ / 10’ / 1’30',goal:'je m’échauffe seul et je repars avec ma note et mon point faible.',eval:true,
@@ -43,19 +45,19 @@ const SESS_T=[
  {id:'t4',n:'T4',t:'Intermittent 1’12 et pyramide',goal:'j’atteins ma coupelle à chaque 1’12 et je tiens les temps de la pyramide.',
   crit:['Coupelle atteinte à chaque 1’12','Récupération respectée','Accélère sur la fin de la pyramide'],blocks:['warm',['i112',95,6],['ra2',70,180],['ser','s','Travail en pyramide',[[125,90,'2’'],[250,95,'2’30'],[375,100,'3’'],[500,112,'5’'],[375,115,'4’'],[250,120,'3’30'],[125,130,'']]]]},
  {id:'t5',n:'T5',t:'Re-test et travail du 2e 500 m',goal:'je mesure ma nouvelle VMA et je finis mes 200 m aussi vite que mes 300 m, fatigué.',
-  crit:['Va au bout du re-test','Même allure sur le 300 et le 200 m','Récupération active entre les séries'],blocks:['warm','rt',['ser','s','3 × (300 m + 200 m) à l’allure du 500 m',[[300,112,'1’'],[200,112,'5’'],[300,112,'1’'],[200,112,'5’'],[300,112,'1’'],[200,112,'']]]]},
+  crit:['Va au bout du re-test','Même allure sur le 300 et le 200 m','Récupération active entre les séries'],blocks:['warm','rt',['ser','s','3 × (300 m + 200 m) à l’allure du 500 m',[[300,112,'1’'],[200,112,'5’'],[300,112,'1’'],[200,112,'5’'],[300,112,'1’'],[200,112,'']],{bloc:2}]]},
  {id:'t6',n:'T6',t:'Travail du dernier 500 m – résister',goal:'je tiens l’intensité jusqu’au bout, mon 2e 500 m est à moins de 3 s du 1er et mon 1’30, couru après les deux 500 m, arrive en zone 3 ou 4.',
   crit:['Bras actifs en fin de course','Récupération de 10’ organisée','2e 500 m géré comme le 1er'],blocks:['warm',['ser','s','Résistance : 100 à 300 m',[[100,100,'2’'],[200,105,'2’30'],[250,110,'3’'],[300,120,'']]],['c500','k1','500 m n°1'],['entre','en','10’ de récupération, comme à l’épreuve'],['c500','k2','500 m n°2'],['p130','p','1’30 avec projet, comme à l’épreuve']]},
  {id:'t7',n:'T7',t:'Épreuve blanche – 500 / 500 / 1’30',goal:'je connais ma note AFL1 et le point que je travaille en T8.',eval:true,
   crit:['Échauffement complet','Stratégie écrite avant chaque course','Faible écart prévu / réalisé'],blocks:['warmT',['c500','e1','C1 · 500 m'],['entre','en','Entre C1 et C2'],['c500','e2','C2 · 500 m'],['entre','en2','Entre C2 et C3'],['p130','p','C3 · 1’30 avec projet'],'afl1T','pfT','situe','rep']},
  {id:'t8',n:'T8',t:'Construire et réaliser ma séance',goal:'ma séance vise mon point faible et je réalise ce que j’ai prévu.',
-  crit:['Séance en lien avec son point faible','Distances, % et récups respectés','Projet final réaliste'],blocks:['warm','mine','real8',['ser','s2','Prise d’allure : 3 × 100 m à l’allure du 500 m',[[100,112,'1’'],[100,112,'1’'],[100,112,'']]],'pfin']},
+  crit:['Séance en lien avec son point faible','Distances, % et récups respectés','Projet final réaliste'],blocks:['warm','mine','real8',['ser','s2','Prise d’allure : 3 × 100 m à l’allure du 500 m',[[100,112,'1’'],[100,112,'1’'],[100,112,'']],{bloc:3}],'pfin']},
  {id:'t9',n:'T9',t:'Épreuve – 500 / 500 / 1’30',goal:'je tiens mes passages au 250 m et mon 1’30 arrive en zone 4.',eval:true,
   crit:['Échauffement seul et complet','Coach précis : passages, plot','Allure gérée sur les 3 courses'],blocks:['warmT',['c500','e1','C1 · 500 m'],['entre','en','Entre C1 et C2'],['c500','e2','C2 · 500 m'],['entre','en2','Entre C2 et C3'],['p130','p','C3 · 1’30 avec projet'],'afl1T','rep']}
 ];
 /* v5.3 : ancienne T5 (avec le 1'30), pour les carnets déjà remplis */
 const T5_OLD={id:'t5',n:'T5',t:'Re-test et travail du 2e 500 m',goal:'je mesure ma nouvelle VMA et je finis mes 200 m aussi vite que mes 300 m, fatigué.',
-  crit:['Va au bout du re-test','Même allure sur le 300 et le 200 m','1’30 en zone 3 ou 4'],blocks:['warm','rt',['ser','s','3 × (300 m + 200 m) à l’allure du 500 m',[[300,115,'1’'],[200,115,'5’'],[300,115,'1’'],[200,115,'5’'],[300,115,'1’'],[200,115,'']]],['p130','p','1’30 avec projet']]};
+  crit:['Va au bout du re-test','Même allure sur le 300 et le 200 m','1’30 en zone 3 ou 4'],blocks:['warm','rt',['ser','s','3 × (300 m + 200 m) à l’allure du 500 m',[[300,115,'1’'],[200,115,'5’'],[300,115,'1’'],[200,115,'5’'],[300,115,'1’'],[200,115,'']],{bloc:2}],['p130','p','1’30 avec projet']]};
 const CYC={S:{id:'S',label:'Seconde',short:'2nde',sess:SESS_S},T:{id:'T',label:'Terminale',short:'Tle',sess:SESS_T}};
 const SESS=SESS_S;                                      /* compatibilité */
 const SBY=Object.fromEntries(SESS_S.concat(SESS_T).map(s=>[s.id,s]));
@@ -155,9 +157,9 @@ const SESS_TM_OLD=[
  {id:'t4',n:'T4',t:'Marche · fractionné 3 × 3’',goal:'mes trois 3’ sont à 10 m près de ce que j’annonce.',crit:['Récupère en marchant lentement','Annonce réaliste','Technique propre quand c’est dur'],blocks:['mwarm','mtech','mfr',['m1000','k1','1000 m avec temps visé'],['m3','q','3’ avec projet de distance']]},
  {id:'t5',n:'T5',t:'Marche · 2 × 1000 m réguliers',goal:'mes deux 1000 m ont moins de 15 s d’écart.',crit:['Même allure sur les deux 1000 m','Récupération active','Passages au 500 m tenus'],blocks:['mwarm',['m1000','k1','1000 m n°1'],['mpause','en','Récupérer entre les deux'],['m1000','k2','1000 m n°2'],['mpause','en2','Récupérer'],['m3','q','3’ avec projet de distance']]},
  {id:'t6',n:'T6',t:'Marche · nouvelle mesure et projet de 3’',goal:'mon 3’ arrive à 5 m de mon projet.',crit:['Mesure faite à fond','Projet ajusté à la nouvelle vitesse','Fin de 3’ maîtrisée'],blocks:['mwarm',['m3','mx','3’ à fond : nouvelle mesure'],['mpause','en','Récupérer'],['m3','q','3’ avec projet de distance'],['mpause','en2','Récupérer'],['m1000','k1','1000 m avec temps visé']]},
- {id:'t7',n:'T7',t:'Marche · épreuve blanche 2 × 1000 m / 3’',goal:'je connais ma note et le point que je travaille en T8.',eval:true,crit:['Échauffement complet','Stratégie écrite avant chaque épreuve','Faible écart prévu / réalisé'],blocks:['mwarm',['m1000','w1','C1 · 1000 m'],['mpause','en','Entre C1 et C2'],['m1000','w2','C2 · 1000 m'],['mpause','en2','Entre C2 et C3'],['m3','q','C3 · 3’ avec projet de distance'],'mnote','mpf']},
+ {id:'t7',n:'T7',t:'Marche · épreuve blanche 2 × 1000 m / 3’',goal:'je connais ma note et le point que je travaille en T8.',eval:true,crit:['Échauffement complet','Stratégie écrite avant chaque épreuve','Faible écart prévu / réalisé'],blocks:['mwarm',['m1000','w1','C1 · 1000 m'],['mpause','en','Entre C1 et C2'],['m1000','w2','C2 · 1000 m'],['mpause','en2','Entre C2 et C3'],['m3','q','C3 · 3’ avec projet de distance'],'mnote','mpf','rep']},
  {id:'t8',n:'T8',t:'Marche · mon point faible et mes projets',goal:'je règle mes projets pour l’épreuve.',crit:['Travail en lien avec son point faible','Annonces tenues','Projets cohérents avec ses chiffres'],blocks:['mwarm','mfr',['m1000','k1','1000 m avec temps visé'],['mpause','en','Récupérer'],['m3','q','3’ avec projet de distance'],'mpe']},
- {id:'t9',n:'T9',t:'Marche · épreuve 2 × 1000 m / 3’',goal:'mes 1000 m sont réguliers et mon 3’ arrive à 5 m de mon projet.',eval:true,crit:['Échauffement seul et complet','Coach précis','Allure gérée sur les trois épreuves'],blocks:['mwarm',['m1000','w1','C1 · 1000 m'],['mpause','en','Entre C1 et C2'],['m1000','w2','C2 · 1000 m'],['mpause','en2','Entre C2 et C3'],['m3','q','C3 · 3’ avec projet de distance'],'mnote','situe']}
+ {id:'t9',n:'T9',t:'Marche · épreuve 2 × 1000 m / 3’',goal:'mes 1000 m sont réguliers et mon 3’ arrive à 5 m de mon projet.',eval:true,crit:['Échauffement seul et complet','Coach précis','Allure gérée sur les trois épreuves'],blocks:['mwarm',['m1000','w1','C1 · 1000 m'],['mpause','en','Entre C1 et C2'],['m1000','w2','C2 · 1000 m'],['mpause','en2','Entre C2 et C3'],['m3','q','C3 · 3’ avec projet de distance'],'mnote','situe','rep']}
 ];
 const SBYM_OLD=Object.fromEntries(SESS_SM_OLD.concat(SESS_TM_OLD).map(s=>[s.id,s]));
 /* v5.0 : contenu marche renforcé — même durée d'effort que la course, plus de variété, du travail au-dessus

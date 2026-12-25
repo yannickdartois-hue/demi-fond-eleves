@@ -388,7 +388,7 @@ header img.logo{border-radius:10px;object-fit:cover;background:#fff}
 .ens{display:grid;grid-template-columns:1fr;gap:8px}@media(min-width:700px){.ens{grid-template-columns:1fr 1fr}}
 .ens-c{border-radius:12px;padding:8px;border:2px solid}.ens-c.ca{background:#dbeafe;border-color:#1d4ed8}.ens-c.cb{background:#ffedd5;border-color:#c2410c}.ens-c.cc{background:#dcfce7;border-color:#15803d}
 .ens-n{display:block;font-size:18px;margin-bottom:4px}
-#recband{position:sticky;top:0;z-index:9;margin:-4px -4px 8px}
+#recband{position:sticky;top:0;z-index:9;margin:-4px -4px 8px}   /* 9 : au-dessus de la page et de la barre, SOUS les fenêtres (à 40, il cachait le chrono du 500 m) */
 .recband{background:#15803d;color:#fff;border-radius:0 0 14px 14px;padding:8px 12px;display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:space-between;box-shadow:0 6px 16px rgba(0,0,0,.2)}
 .recband b{font-size:30px;font-variant-numeric:tabular-nums}.recband .rb{display:flex;gap:4px}.recband .chip{background:#fff;color:#14181f}.recband.fini{background:#b45309}
 .poulscard{background:#fff1f2;border:3px solid #e11d48;border-radius:16px;padding:12px;margin:8px 0;text-align:center;display:flex;flex-direction:column;gap:6px;animation:pulsec 1.2s infinite}
@@ -475,10 +475,10 @@ html body .rep span{color:var(--nav-fonce)}
 .alerte-noms{border:2px solid #d97706;background:#fffbeb}
 
 .recuprof{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:#dcfce7;color:#14532d;font-weight:800;text-align:center}
-/* v4.3 : dessin de l'appli en haut à droite des QR, pour savoir dans quelle appli on est (hors du QR : il reste lisible) */
-.qr{position:relative;margin-top:36px}
-/* v2.11 : logo au-dessus du QR, sans toucher ses repères (il couvrait un coin : lecture ralentie) */
-.qr::before{content:"";position:absolute;top:-34px;right:-6px;width:42px;height:42px;background:#fff url(icon-192.png) center/cover no-repeat;border-radius:14px;box-shadow:0 3px 10px rgba(0,0,0,.25);border:2px solid #fff}
+/* v4.3 : dessin de l'appli sur les fenêtres à QR, pour savoir dans quelle appli on est ; 25/12/2026 : dans le titre (posé sur le coin du QR,
+   il gênait la lecture une fois sur deux) */
+.qr{position:relative;margin-top:10px}
+#modal-body:has(.qr) h2::before{content:"";display:inline-block;width:34px;height:34px;margin-right:8px;vertical-align:-8px;border-radius:9px;background:#fff url(icon-192.png) center/cover no-repeat}
 .qr svg{background:#fff}
 
 /* v4.3 : accueil en 3 étapes */
@@ -760,37 +760,65 @@ html body details.obj>summary.objs .muted{color:#fff!important;opacity:.9;font-s
 html body details.obj>summary.objs b{font-size:19px}
 html body details.obj[open]>*:not(summary){margin-left:14px;margin-right:14px}
 html body details.obj[open]{padding-bottom:10px}
-/* 3. chrono : petite horloge en bas à gauche, on la touche pour l'ouvrir */
-html body .xchr.flotte .xc-pas,html body .xchr.flotte .xc-ferme{display:none}
-html body .xchr.flotte:not(.ouvert):not(.plein){display:block;padding:0;background:none;box-shadow:none;left:10px}
-html body .xchr.flotte:not(.ouvert):not(.plein)>:not(.xc-pas){display:none!important}
-html body .xchr.flotte:not(.ouvert):not(.plein) .xc-pas{display:flex;align-items:center;justify-content:center;gap:6px;min-width:56px;height:56px;padding:0 12px;border:0;border-radius:999px;background:#fff;color:#1e3a8a;box-shadow:inset 0 0 0 2px #1e3a8a,0 4px 12px rgba(0,0,0,.28);font:inherit;cursor:pointer}
-html body .xchr.flotte .xc-pas svg{width:34px;height:34px;flex:none}
-html body .xchr.flotte.cede{visibility:hidden}
-html body .xchr.flotte .xc-pas .xc-coeur{fill:#dc2626}
-html body .xchr.flotte.marche:not(.ouvert):not(.plein) .xc-pas{color:#fff;box-shadow:0 4px 12px rgba(0,0,0,.28)}
-html body .xchr.flotte.marche:not(.ouvert):not(.plein) .xc-pas .xc-coeur{fill:#fff}
-html body .xchr.flotte .xc-pas .xchr-t{display:none;font:800 19px/1 var(--font-display,system-ui);font-variant-numeric:tabular-nums;min-width:0;padding:0;color:inherit}
-html body .xchr.flotte.marche .xc-pas .xchr-t,html body .xchr.flotte.pause .xc-pas .xchr-t{display:inline}
-html body .xchr.flotte.marche:not(.ouvert):not(.plein) .xc-pas{background:#15803d}
-html body .xchr.flotte.pause:not(.ouvert):not(.plein) .xc-pas .xchr-t{color:#b45309}
-html body .xchr.flotte.ouvert:not(.plein) .xc-ferme{display:grid;place-items:center;position:absolute;top:-18px;right:-14px;width:44px;height:44px;border:0;border-radius:50%;background:#fff;color:#1c2128;font:800 26px/1 system-ui;box-shadow:0 2px 8px rgba(0,0,0,.3);cursor:pointer;z-index:2}
-body:has(.xchr.flotte:not(.ouvert):not(.plein)) .xchr-place{height:72px}
-body:has(.xchr.flotte:not(.ouvert):not(.plein)) #toast{bottom:calc(150px + env(safe-area-inset-bottom,0px))}
+/* 3. chrono et pouls : une bande qui s'ouvre depuis l'onglet « Chrono », collée à la barre du bas. Fermée, plus rien n'est posé sur la page */
+html body .xchr.flotte:not(.ouvert):not(.plein){display:none}
+html body .xchr.flotte.ouvert:not(.plein){left:50%;right:auto;transform:translateX(-50%);bottom:calc(72px + env(safe-area-inset-bottom,0px));width:max-content;max-width:calc(100vw - 16px);grid-template-columns:auto auto auto auto auto}
+html body .xchr.flotte .xc-ferme{display:grid;place-items:center;width:44px;height:48px;padding:0;border:0;border-radius:12px;background:rgba(255,255,255,.16);color:#fff;font:800 26px/1 system-ui;cursor:pointer}
+html body .xchr.flotte .xc-classe{grid-column:1/-1;min-height:44px;border:0;border-radius:12px;background:rgba(255,255,255,.12);color:#fff;font:700 16px/1.2 var(--font-body,system-ui);cursor:pointer}
+html body .xchr.flotte.marche .xc-classe,html body .xchr.flotte.pause .xc-classe,html body .xchr.flotte.plein .xc-classe,html body .xchr.flotte.plein .xc-ferme{display:none}
+@media (max-width:560px){html body .xchr.flotte.ouvert:not(.plein){left:8px;right:8px;transform:none;width:auto;grid-template-columns:1fr auto auto auto auto}}
+/* petits téléphones : tout tient dans la bande, même à 59:59,0 */
+@media (max-width:400px){html body .xchr.flotte.ouvert:not(.plein) .chip{min-width:46px;padding:0 6px}html body .xchr.flotte.ouvert:not(.plein) .xchr-t{font-size:26px}html body .xchr.flotte.ouvert.long:not(.plein) .xchr-t{font-size:22px}}
+@media (max-width:340px){html body .xchr.flotte.ouvert:not(.plein) .xc-agr{display:none}}
+nav.onglets .xcn .xc-coeur{fill:#dc2626}nav.onglets .xcn .ico{width:30px;height:30px;margin:-2px 0}
+nav.onglets .xcn b{font-variant-numeric:tabular-nums}
+nav.onglets .xcn.ouvert{color:#fff;background:#14181f}
+nav.onglets .xcn.marche{color:#fff;background:#15803d}nav.onglets .xcn.marche .xc-coeur{fill:#fff}
+nav.onglets .xcn.pause:not(.ouvert){color:#b45309}
+/* place libre en bas de page : le dernier bouton ne reste ni sous un message, ni sous la bande ouverte */
+.xchr-place{height:72px}
+body:has(.xchr.flotte.ouvert) .xchr-place{height:84px}
+body:has(.xchr.flotte:not(.ouvert):not(.plein)) #toast{bottom:calc(150px + env(safe-area-inset-bottom,0px))}   /* au-dessus des liens du bas de page */
+/* bande ouverte : les messages passent au-dessus d'elle */
+body:has(.xchr.flotte.ouvert:not(.plein)) #toast,body:has(.xchr.flotte.ouvert:not(.plein)) #epsc-enreg{bottom:calc(142px + env(safe-area-inset-bottom,0px))}
+body:has(.xchr.flotte.ouvert:not(.marche):not(.pause):not(.plein)) #toast,body:has(.xchr.flotte.ouvert:not(.marche):not(.pause):not(.plein)) #epsc-enreg{bottom:calc(192px + env(safe-area-inset-bottom,0px))}
+@media (min-width:561px){body:has(.xchr.flotte.ouvert:not(.plein)) #toast,body:has(.xchr.flotte.ouvert:not(.plein)) #epsc-enreg{bottom:calc(162px + env(safe-area-inset-bottom,0px))}
+ body:has(.xchr.flotte.ouvert:not(.marche):not(.pause):not(.plein)) #toast,body:has(.xchr.flotte.ouvert:not(.marche):not(.pause):not(.plein)) #epsc-enreg{bottom:calc(216px + env(safe-area-inset-bottom,0px))}}
 /* v1.4 : vitesse de référence en clair + provenance ; 1'30 hors zone : distance réelle */
 .expl .vjv{font-family:Archivo,sans-serif;font-size:20px}.expl .vjs{color:var(--muted);font-size:15px}
 .horsz{margin:8px 0;padding:8px 10px;border:2px solid #b45309;border-radius:12px;background:#fff7ed}.horsz p{margin:0 0 6px}
 
-/* ===== v2.11 ===== */
-.jv{display:block;width:100%;min-height:56px;margin:10px 0 4px;font-size:20px}
-.jvn{margin:0 0 8px;color:var(--muted,#5b6470)}
-.alt-sw.bas{display:block;width:100%;margin:14px 0 4px}
-/* récupération entre deux courses : rouge (charte § 7 bis), en toutes lettres */
-.rcl{display:flex;align-items:center;gap:10px;margin:4px 0 8px;color:#b91c1c;font-size:17px}
-.rcl::before,.rcl::after{content:"";flex:1;height:2px;background:#e9b3b3}
-.rcl b{font-weight:900}
-:root[data-theme="dark"] .rcl{color:#fca5a5}:root[data-theme="dark"] .rcl::before,:root[data-theme="dark"] .rcl::after{background:#7f1d1d}:root[data-theme="dark"] .blc{border-color:#3b4a55}
-.rcl+.srow,.blct+.srow{border-top:0}
-.blc{border:2px solid #cfd6de;border-radius:14px;padding:4px 10px 10px;margin:10px 0 6px;scroll-margin-top:calc(var(--hh,112px) + 80px)}
-.blct{margin:6px 0 0;font:900 18px var(--fd,system-ui)}
-.blc .alt-sw{display:block;width:100%;margin-top:8px}
+/* =====================================================================
+   v2.21 · 25/12/2026 : relecture de la Seconde et de la Terminale au doigt
+   ===================================================================== */
+/* mise à jour sur place (un + ou un −) : pas de clignotement des cartes */
+body.sans-anim .card,body.sans-anim .sbtn,body.sans-anim .bincard{animation:none}
+/* fenêtre du QR à montrer : une seule rangée de boutons */
+.rqb{flex-wrap:nowrap;justify-content:center;gap:8px}.rqb .btn{flex:1 1 0;min-width:0;padding:10px 8px}.rqb [hidden]{display:none!important}
+/* projet proposé : un appui le valide */
+.btn.jv{display:flex;width:100%;min-height:58px;margin:10px 0 4px;font-size:21px}.jvn{margin:0 0 8px}
+/* séries : récupération écrite entre deux courses (repos = rouge), % et passage dans la ligne, calculs repliés */
+.srec{margin:2px 0 8px;padding:9px 12px;border-radius:10px;background:#fee2e2;color:#7f1d1d;font-size:16px;font-weight:700}
+:root[data-theme="dark"] .srec{background:#3a1b21;color:#fecaca}
+.card>.alt-sw{display:block;width:100%;margin:4px 0 10px;cursor:pointer}.card>.alt-sw.bas{margin:14px 0 6px}
+.spc{font-weight:600;color:var(--muted)}
+.cible400 small{font-size:max(12px,var(--fs-min,15px));font-weight:700;color:var(--muted);white-space:nowrap}
+details.calc>summary{display:flex;align-items:center;min-height:44px;list-style:none;font-weight:700;text-decoration:underline;cursor:pointer}
+details.calc>summary::-webkit-details-marker{display:none}
+/* récupération de l'épreuve, un minuteur par coureur : repos rouge, terminé bleu nuit (charte § 7 bis) */
+.repos{display:grid;gap:6px;margin:8px 0 10px}
+.repos-l{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0;padding:8px 14px;border-radius:12px;background:#b91c1c;color:#fff;font-size:17px;font-weight:700}
+.repos-l b{font:800 30px/1 var(--font-display,system-ui);font-variant-numeric:tabular-nums}
+.repos-l.fini{background:#12222b}
+/* chrono du 500 m */
+.huge-s{display:block;font-size:17px;font-weight:700}
+/* en-tête de séance plus court : bandeau vert du QR à la 1re étape seulement, repère rouge qui ne coupe plus la cible, onglets sur une ligne */
+body.suite .eps-code-bandeau.ouvert{display:none}
+details.goal{background:none}details.goal::before{content:none}
+.finl{margin:2px 6px 10px}
+@media (max-width:560px){.seg.big.phase .chip{white-space:nowrap;font-size:15px;padding:0 6px}}
+/* encadré « Tu cours 500 m à 112 %… » : les liens « modifier » et « comment ? » gardent 44 px au doigt sans écarter les lignes */
+@media (max-width:560px){.expl .lnk{margin-top:-12px;margin-bottom:-12px}}
+/* fenêtre ouverte (compteur, QR…) : le chrono flottant s'efface, il couvrait des plots de la grille */
+body:has(#modal.on) .xchr.flotte:not(.plein){visibility:hidden}
+.lvn small{font-size:15px;font-weight:600;color:#5b6470}

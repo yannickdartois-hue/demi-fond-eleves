@@ -17,7 +17,12 @@ function noteS(arr,m){let n=0;BAR2[arr].forEach((d,i)=>{if(m!=null&&m>=d)n=BAR2.
 function zoneS(e){if(e==null||isNaN(e))return null;if(Math.abs(e)<=5)return [3,'Zone 4'];if(e>5&&e<=15)return [2,'Zone 3'];if(e<-5&&e>=-15)return [1,'Zone 2'];return [0,'Zone 1']}
 function note500(sx,sec){const L=BAR[sx+'500'].map(parseT);let n=0;L.forEach((t,i)=>{if(sec!=null&&sec<=t)n=BAR.notes[i]});return n}
 function note130(sx,m){const L=BAR[sx+'130'];let n=0;L.forEach((d,i)=>{if(m!=null&&m>=d)n=BAR.notes[i]});return n}
-function zoneT(e){if(e==null||isNaN(e))return null;if(Math.abs(e)<=5)return [4,'Zone 4'];if(e>5&&e<=15)return [3,'Zone 3'];if(e<-5&&e>=-15)return [2,'Zone 2'];if(e>15)return [1,'Zone 1 (trop loin)'];return [0.5,'Zone 1 (trop court)']}
+/* 26/12/2026 · protocole v6, même calcul que l'outil CCF v3.00. Indice technique /6 = écart à la ligne au 1’30 (/3) + écart entre temps visé et
+   temps couru des 500 m (/3, moyenne des deux). Une valeur pile sur une limite compte dans la tranche la plus haute.
+   zoneT : [points, nom, numéro de zone] ; les zones n'ont pas bougé, seuls leurs points changent (avant : 4 · 3 · 2 · 1 · 0,5). */
+function zoneT(e){if(e==null||isNaN(e))return null;if(Math.abs(e)<=5)return [3,'Zone 4',4];if(e>5&&e<=15)return [2.25,'Zone 3',3];if(e<-5&&e>=-15)return [1.5,'Zone 2',2];if(e>15)return [0.75,'Zone 1 (trop loin)',1];return [0.5,'Zone 1 (trop court)',1]}
+function ptsTemps(s){return s==null?null:s<=2?3:s<=4?2.25:s<=6?1.5:s<=10?0.75:0}
+const quart=x=>Math.round(x*4)/4;   /* au quart de point ; à égale distance : au-dessus */
 const tp=(t,p)=>{const a=num(t),b=num(p);if(a==null&&b==null)return null;return (a||0)*200+(b||0)};
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').trim().toLowerCase();
@@ -90,6 +95,8 @@ function ambition(ty,d,a1,k130){const v=num(d._v),ref=num(d._ref);
   return true}
 /* 25/12/2026 : l'écart se compte sur le temps AFFICHÉ, arrondi à la seconde (2’21 prévu, 2’23 couru = 2 s = tenu). Avant, il se comptait
    sur le temps exact (2’20,7) : l'élève lisait « +2 s » et ✗ alors que la règle est « à 2 s près ». Un projet tenu le reste toujours. */
+/* 1’30 tenu : zone 4 ou 3 (pratique adaptée : zone 2 aussi). La Terminale se lit au numéro de zone, la Seconde aux points (3 · 2 · 1 · 0) */
+const zTenu=(z,T,ad)=>T?z[2]>=(ad?2:3):z[0]>=(ad?1:2);
 function tenus(sid,d){
   if(!d||d.st)return [0,0];let t=0,n=0;const add=ok=>{n++;if(ok)t++};
   const s=(d._mar&&((d.v5?SBYM:SBYM_OLD)[sid]||SBYM[sid]))||defC(sid,d),v=num(d._v),T=cyOfSid(sid)==='T',ad=!!d.ad;          /* ad = pratique adaptée : tolérances élargies */
@@ -98,7 +105,7 @@ function tenus(sid,d){
     if(ty==='al4')(d.al||[]).forEach(r=>{const a=num(r&&r.an),e=num(r&&r.re);if(a!=null&&e!=null)add(Math.abs(a-e)<=(ad?2:1))});
     if(ty==='ct')(d.ct||[]).forEach(r=>{const a=num(r&&r.c),e=num(r&&r.r);if(a!=null&&e!=null)add(Math.abs(a-e)<=(ad?1:0))});
     if(ty==='c3'){const c=d[a1];const vv=num(c&&c.v),dd=c3dist(c);if(vv!=null&&dd!=null)add(Math.abs(dd-vv)<=(ad?20:10)&&ambition(ty,d,a1))}
-    if(ty==='p130'){const p=d[a1];const e=num(p&&p.ec);if(e!=null){const z=T?zoneT(e):zoneS(e);add((ad?z[0]>=(T?2:1):(T?z[0]>=3:z[0]>=2))&&ambition(ty,d,a1,T?P130T:1))}}
+    if(ty==='p130'){const p=d[a1];const e=num(p&&p.ec);if(e!=null){const z=T?zoneT(e):zoneS(e);add(zTenu(z,T,ad)&&ambition(ty,d,a1,T?P130T:1))}}
     if(ty==='at')((d.at&&d.at.r)||[]).forEach(x=>{if(x)add(x==='ok')});
     if(ty==='ser')(d[a1]||[]).forEach((r,i)=>{const tr=parseT(r&&r.tr),row=a3[i];if(tr!=null&&row&&v)add(Math.abs(tr-R(prevu(row[0],pctRow(row),v)))<=(ad?4:2))});
     if(ty==='tours')(d.tr||[]).forEach((r,i)=>{const tt=parseT(r&&r.t),vv=num(r&&r.v)||[8,10,12,14][i];if(tt!=null&&vv)add(Math.abs(tt-R(tSec(200,vv)))<=(ad?4:2))});
@@ -132,13 +139,18 @@ function afl1(run,d){                                   /* Seconde (/12) */
   const n3=noteS(F?'F3':'G3',d3),n1=noteS(F?'F130':'G130',r130),z=zoneS(e),rg=reg==null?0:(reg>=-5?1:0);
   return {n3,n1,z:z?z[0]:0,zl:z?z[1]:'–',rg,tot:n3+n1+(z?z[0]:0)+rg,d3,r130};
 }
-function afl1T(run,d){                                  /* Terminale (/12) : performance /8 + zone /4 */
+/* Terminale (/12), protocole v6 : performance /6 (moyenne des deux 500 m, puis moyenne avec le 1’30, au quart de point) + indice technique /6.
+   m1 = écart à la ligne (/3), m2 = écart au temps visé (/3), ec = écart moyen des deux 500 m en s, ind = indice technique.
+   sans : courses courues sans projet écrit. Il manque un temps visé, un projet ou une course : pas de total. */
+function afl1T(run,d){
   if(!d)return null;const sx=run.sexe==='F'?'F':'G';
-  const t1=parseT(d.e1&&d.e1.t),t2=parseT(d.e2&&d.e2.t),r130=p130real(d.p),e=num(d.p&&d.p.ec);
+  const t1=parseT(d.e1&&d.e1.t),t2=parseT(d.e2&&d.e2.t),p1=parseT(d.e1&&d.e1.tp),p2=parseT(d.e2&&d.e2.tp),r130=p130real(d.p),e=num(d.p&&d.p.ec);
   if(t1==null&&t2==null&&r130==null)return null;
   const n1=t1!=null?note500(sx,t1):null,n2=t2!=null?note500(sx,t2):null,n3=r130!=null?note130(sx,r130):null;
-  const perf=[n1,n2,n3].every(x=>x!=null)?R((n1+n2+n3)/3*10)/10:null;const z=zoneT(e);
-  return {n1,n2,n3,perf,z:z?z[0]:null,zl:z?z[1]:'–',tot:perf!=null&&z?R((perf+z[0])*10)/10:null,t1,t2,r130};
+  const perf=[n1,n2,n3].every(x=>x!=null)?quart(((n1+n2)/2+n3)/2):null;const z=r130!=null?zoneT(e):null;
+  const ec=[t1,p1,t2,p2].every(x=>x!=null)?(Math.abs(R(t1)-R(p1))+Math.abs(R(t2)-R(p2)))/2:null,m1=z?z[0]:null,m2=ptsTemps(ec),ind=m1!=null&&m2!=null?m1+m2:null;
+  const sans=[t1!=null&&p1==null?'C1':'',t2!=null&&p2==null?'C2':'',e!=null&&r130==null?'C3':''].filter(Boolean);
+  return {n1,n2,n3,perf,m1,m2,ec,e,ind,zl:z?z[1]:'–',tot:perf!=null&&ind!=null?perf+ind:null,sans,t1,t2,r130};
 }
 /* ---- PARCOURS MARCHE ---- */
 const isM=run=>!!(run&&run.pc==='m');

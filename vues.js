@@ -64,7 +64,7 @@ const HELP={
  p130:(b,s)=>{const T=s.id[0]==='t';return [`<b>Tu choisis ta distance projet</b> (« ✓ Je vise … », ou − et +) et tu places ton plot à cette distance <b>avant</b> la ligne d’arrivée (ex. 340 m → 140 m avant la ligne, puis un tour complet).${s.eval?(T?' C’est la course C3 de l’épreuve.':' C’est la course C2 de l’épreuve.'):''}`,
   '<b>Tous partent au même sifflet</b>, chacun de son plot, et visent la ligne à 1’30.',
   '<b>Le coach</b> se place aux zones autour de la ligne et note si tu étais avant ou après la ligne au sifflet, et à combien de mètres.',
-  T?'<b>Zones (Terminale)</b> : ± 5 m = zone 4 (4 pts) · 5 à 15 m après = zone 3 (3 pts) · 5 à 15 m avant = zone 2 (2 pts) · au-delà : 1 pt après, 0,5 pt avant. Projet tenu en zone 3 ou 4.'
+  T?'<b>Zones (Terminale)</b> : ± 5 m = zone 4 (3 pts) · 5 à 15 m après = zone 3 (2,25 pts) · 5 à 15 m avant = zone 2 (1,5 pt) · au-delà : 0,75 pt après, 0,5 pt avant. Projet tenu en zone 3 ou 4.'
    :'<b>Zones</b> : ± 5 m = zone 4 (la meilleure) · 5 à 15 m après = zone 3 · 5 à 15 m avant = zone 2 · au-delà = zone 1. Projet tenu en zone 3 ou 4.',
   '<b>Conseil</b> : à 45" tu dois avoir fait la moitié de ton projet.']},
  ec2:()=>['Compare tes deux 3’ : moins de 20 m d’écart = tu sais reproduire ton allure.'],
@@ -72,7 +72,7 @@ const HELP={
  warm:()=>WARM,
  warmT:()=>WARM.concat(['<b>Récupération entre les courses</b> (10 min) : quelques minutes actives, puis passive ; je bois, je me couvre, je relis mon projet.']),
  afl1:()=>['Calcul automatique : 3’ /4 + 1’30 /4 (barème selon fille ou garçon) + zone du 1’30 /3 + régularité du 3’ /1 = /12.'],
- afl1T:()=>['Calcul automatique avec le barème du lycée : chaque course est notée /8 (500 m au temps, 1’30 à la distance), la performance est la moyenne des 3 notes (/8), plus la zone du 1’30 /4 = /12.'],
+ afl1T:()=>['<b>Performance sur 6</b> : chaque course est notée sur 6. On fait la moyenne des deux 500 m, puis la moyenne avec le 1’30.','<b>Indice technique sur 6</b> : tombe juste. 3 points pour ton arrivée au 1’30 (à 5 m de la ligne), 3 points pour tes temps visés sur les deux 500 m.','<b>Temps visé</b> : écart moyen de 2 s au plus = 3 · 4 s = 2,25 · 6 s = 1,5 · 10 s = 0,75 · au-delà = 0. Trop vite ou trop lent, c’est pareil.'],
  pf:()=>['Coche ce qui t’a coûté le plus de points : c’est ton atelier de la S7.'],
  pfT:()=>['Coche ce qui t’a fait perdre le plus : départ du 1er 500 m trop rapide, chute sur le 2e 500 m, ou 1’30 hors zone. C’est le thème de ta séance T8.'],
  vup:()=>['Les grands plots franchis pendant ton 3’ d’épreuve blanche donnent ta nouvelle VMA de travail. Tes cibles de S7 et S8 sont recalculées avec.'],
@@ -80,7 +80,7 @@ const HELP={
  at:()=>['<b>A · départ du 3’ trop rapide</b> : 2 × 1’30 à l’allure du 3’, 2 min entre les deux, mi-course annoncée.','<b>B · 1’30 hors zone</b> : 3 × 45" à l’allure du projet (la moitié du projet en 45"), 1’30 entre.','<b>C · chute de vitesse</b> : 4 × 300 m à l’allure du 1’30, 3 min entre.','Le coach mesure et te dit l’écart après chaque répétition : réussi ou raté.'],
  pe:()=>['Fixe tes projets pour l’évaluation à partir de tes chiffres (3’ des S3 à S6, zones du 1’30). Explique ton choix en une phrase.'],
  rel5:()=>['<b>Relais 5 km (25 tours) à deux.</b> Chacun court la distance prévue puis passe le relais dans la zone.','Écrivez votre <b>temps visé</b> avant de partir (repères : tableau des vitesses). Projet tenu si le temps du binôme est à 30 s du temps visé.','<b>Conseil</b> : des relais courts (200 à 400 m) permettent de courir plus vite.'],
- c500:(b,s)=>['<b>500 m = 2 tours et demi.</b> Écris ton temps visé : ton passage au 250 m doit en être la moitié.'+(b[1]!=='r1'?' Le 2e 500 m se court 10 min après le 1er.':''),'<b>Le coach</b> chronomètre ton passage au 250 m et ton arrivée (bouton ⏱ « Chronométrer en direct ») et t’annonce le passage. Tu passes deux fois devant le plot du 250 m : à 50 m, puis à 250 m. Seul le <b>2e passage</b> compte.','Vitesse = 1 800 ÷ temps en secondes. <b>Projet tenu</b> si tu arrives à 2 s de ton temps visé.'],
+ c500:(b,s)=>['<b>500 m = 2 tours et demi.</b> Écris ton temps visé : ton passage au 250 m doit en être la moitié.'+(b[1]!=='r1'?' Le 2e 500 m se court 10 min après le 1er.':''),'<b>Le coach</b> chronomètre ton passage au 250 m et ton arrivée (bouton ⏱ « Chronométrer en direct ») et t’annonce le passage. Tu passes deux fois devant le plot du 250 m : à 50 m, puis à 250 m. Seul le <b>2e passage</b> compte.','Vitesse = 1 800 ÷ temps en secondes. <b>Projet tenu</b> si tu arrives à 2 s de ton temps visé.'+(s.eval?' À l’épreuve, cet écart compte dans ta note (3 points sur 12).':'')],
  tours:()=>['<b>6 courses d’un tour (200 m)</b> à vitesse imposée : 8, 10, 12, 14 km/h puis 2 vitesses que tu choisis.','Le coach annonce et chronomètre chaque tour. <b>Tenu</b> si tu es à 2 s du temps au tour.','Temps au tour (s) = 720 ÷ vitesse.'],
  t3624:()=>['<b>Test 36"/24"</b> : un plot tous les 10 m depuis la ligne (et si possible un plot intermédiaire tous les 5 m).','<b>10 fois</b> : 36" de course le plus vite possible <b>mais en restant régulier</b>, puis 24" de repos sur place. Au coup de sifflet, le coach note le plot atteint (plot n° 12 = 12 km/h ; entre deux plots = ,5).','<b>VMA = somme des 10 plots ÷ 10.</b> Exemple : 15,5 + 16 + 16 + 17 + 16,5 + 17,5 + 16,5 + 17 + 16 + 16 = 164 → VMA 16,4 km/h.'],
  rt:()=>['<b>Re-test 36"/24"</b> en début de séance (même protocole qu’en T2).','Ta nouvelle VMA remplace celle de T2 pour calculer tes cibles de T6 à T9.'],
@@ -509,7 +509,7 @@ function blockView(b,s,run,d,vma){
      ${att?'':`<p class="small"><b>Au coup de sifflet, j’étais :</b></p>${segv(a1+'.sd',d,[['av','avant la ligne'],['ap','après la ligne']])}
      <label>à combien de mètres de la ligne ? ${stp(a1+'.mg',d,{min:0,max:200,start:0,chk:CHK.mg})}</label>
      ${e!=null&&Math.abs(e)>15?`<div class="horsz"><p class="small"><b>Hors zone :</b> note la distance que tu as <b>réellement</b> parcourue (tours × 200 m + plot d’arrêt). Elle sert de départ à ton prochain projet.</p><label>Distance réellement parcourue (m) ${stp(a1+'.dr',d,{step:5,min:50,max:900,start:R(num(p.proj)+e)||300,ph:String(R(num(p.proj)+e)||'')})}</label></div>`:''}
-     <div class="outs">${out('Zone',z?z[1]+(T?' · '+String(z[0]).replace('.',',')+' pt':''):'–','hi')}${out('Distance réalisée',fM(real))}${out('Projet',sans?'non validé':z?((d.ad?z[0]>=(T?2:1):T?z[0]>=3:z[0]>=2)?(prud?'tenu, mais trop prudent : ne compte pas':'✓ tenu'):'✗'):'–')}</div>
+     <div class="outs">${out('Zone',z?z[1]+(T?' · '+ptsFr(z[0]):''):'–','hi')}${out('Distance réalisée',fM(real))}${out('Projet',sans?'non validé':z?(zTenu(z,T,d.ad)?(prud?'tenu, mais trop prudent : ne compte pas':'✓ tenu'):'✗'):'–')}</div>
      ${zstrip(T)}`}</section>`}
   if(ty==='txt')return `<section class="card"><h3>${esc(a2)} ${who('R')}</h3>${txt(a1,d)}</section>`;
   if(ty==='entre'){const e=d[a1]||{};const T=s.id[0]==='t';const q=(k,o)=>segv(a1+'.'+k,d,o);
@@ -566,7 +566,7 @@ function blockView(b,s,run,d,vma){
   if(ty==='afl1'){const a=afl1(run,d);
     return `<section class="card"><h3>Ma note de course (AFL1)</h3>${a?`<div class="outs">${out('3’ /4',a.n3)}${out('1’30 /4',a.n1)}${out('Zone /3',a.z+' ('+a.zl+')')}${out('Régularité /1',a.rg)}${out('AFL1 /12',a.tot,'hi')}</div>`:'<p class="muted">Remplis les deux courses.</p>'}</section>`}
   if(ty==='afl1T'){const a=afl1T(run,d);const f=x=>x==null?'–':String(x).replace('.',',');
-    return `<section class="card"><h3>Ma note de course (AFL1)</h3>${a?`<div class="outs">${out('C1 · 500 m /8',f(a.n1))}${out('C2 · 500 m /8',f(a.n2))}${out('C3 · 1’30 /8',f(a.n3))}${out('Performance /8',f(a.perf))}${out('Zone du 1’30 /4',f(a.z)+' ('+a.zl+')')}${out('AFL1 /12',f(a.tot),'hi')}</div>`:'<p class="muted">Remplis les trois courses.</p>'}</section>`}
+    return `<section class="card"><h3>Ma note de course (AFL1)</h3>${a?`<div class="outs nt6">${out('C1 · 500 m /6',f(a.n1))}${out('C2 · 500 m /6',f(a.n2))}${out('C3 · 1’30 /6',f(a.n3))}${out('Performance /6',f(a.perf))}${out('Arrivée du 1’30 /3',f(a.m1)+(a.m1!=null?ecLigne(a.e):''))}${out('Temps visés /3',f(a.m2)+(a.m2!=null?` <small>${f(a.ec)} s d’écart</small>`:''))}${out('Indice technique /6',f(a.ind))}${out('AFL1 /12',f(a.tot),'hi')}</div>${sansProjet(a)}`:'<p class="muted">Remplis les trois courses.</p>'}</section>`}
   if(ty==='pf'||ty==='pfT'){const v=d.pf||[];const O=ty==='pf'?[['dep','Départ du 3’ trop rapide'],['zone','1’30 hors zone'],['chute','Chute de vitesse']]:[['d1','1er 500 m : départ trop rapide'],['d2','2e 500 m : chute'],['z','1’30 hors zone']];
     return `<section class="card"><h3>Ce que je travaille en ${ty==='pf'?'S7':'T8'} ${who('R')}</h3><div class="seg">${O.map(o=>`<button class="chip ${v.includes(o[0])?'on':''}" data-tog="pf" data-v="${o[0]}">${o[1]}</button>`).join('')}</div>
      ${ty==='pfT'?`<label>Pourquoi ${txt('pfw',d)}</label>`:''}</section>`}
@@ -590,12 +590,12 @@ function blockView(b,s,run,d,vma){
     const sans=pj==null&&sug!=null,att=!MAINP&&sans&&tt==null&&ps==null,pas=pj?passage500(run,s.id,a1,pj):null;   /* att : projet pas encore validé */
     return `<section class="card"><h3>${esc(a2)} ${who('CR')}</h3>
      <label>Mon temps visé ${tstp(a1+'.tp',d,{min:75,max:270,start:sug||(sx==='F'?165:130),ph:sug?fT(sug):'',chk:CHK.t500})}</label>
-     ${sans?jeVise(a1+'.tp',fT(sug),fT(sug),att?'Le chrono s’affiche ensuite.':'Sans projet, ce 500 m ne compte pas comme tenu.',pf,s.id):''}
+     ${sans?jeVise(a1+'.tp',fT(sug),fT(sug),att?'Le chrono s’affiche ensuite.':s.eval?'<b>Sans temps visé, pas de note sur 12.</b>':'Sans projet, ce 500 m ne compte pas comme tenu.',pf,s.id):''}
      ${pj!=null&&vma&&!ambition('c500',Object.assign({},d,{_v:vma}),a1)?`<p class="vw">⚠ Projet prudent : il ne comptera pas comme tenu.${cib?` Ta cible : <b>${fT(cib)}</b> (112 % de ta VMA).`:''} Il compte à partir de ${fT(Math.floor(tSec(500,vma)/AMB))}.</p>`:''}${att?'':`${pronoField(s,b,d)}
      <p class="muted small">${pj?`Passage visé au 250 m : <b>${fT(pas)}</b> · vitesse ${fV(1800/pj)} km/h.`:'Repère : 2’00 au 500 m = 15 km/h.'}${calcLink({pct:112,mode:'dist',dist:500})}</p>
      <button class="btn live" data-live="c500|${a1}">⏱ Chronométrer en direct</button>
      <div class="row wrap"><label>Passage au 250 m ${tstp(a1+'.ps',d,{min:30,max:150,start:pas||60,chk:x=>x==null?'':x<PASS_MIN?'trop court pour 250 m : à 50 m, c’est le 1er passage. Note le 2e.':tt&&x>=tt?'le passage doit être plus court que le temps final.':''})}</label><label>Temps final ${tstp(a1+'.t',d,{min:75,max:270,start:pj||130,chk:CHK.t500})}</label></div>
-     <div class="outs">${out('Temps',tt?fT(tt):'–','hi')}${out('Vitesse (1 800 ÷ temps)',tt?fV(1800/tt)+' km/h':'–')}${out('Note /8',tt?String(note500(sx,tt)).replace('.',','):'–')}${out('2e 250 − 1er',ps&&tt?((tt-ps-ps)>=0?'+':'−')+R(Math.abs(tt-ps-ps))+' s':'–')}${out(`Projet (± ${d.ad?4:2} s)`,tt!=null&&pj!=null?(Math.abs(tt-pj)<=(d.ad?4:2)?(vma&&!ambition('c500',Object.assign({},d,{_v:vma}),a1)?'tenu, mais trop prudent : ne compte pas':'✓ tenu'):'✗ écart '+(tt-pj>0?'+':'−')+R(Math.abs(tt-pj))+' s'):'–')}</div>`}</section>`}
+     <div class="outs">${out('Temps',tt?fT(tt):'–','hi')}${out('Vitesse (1 800 ÷ temps)',tt?fV(1800/tt)+' km/h':'–')}${out('Note /6',tt?String(note500(sx,tt)).replace('.',','):'–')}${out('2e 250 − 1er',ps&&tt?((tt-ps-ps)>=0?'+':'−')+R(Math.abs(tt-ps-ps))+' s':'–')}${out(`Projet (± ${d.ad?4:2} s)`,tt!=null&&pj!=null?(Math.abs(tt-pj)<=(d.ad?4:2)?(vma&&!ambition('c500',Object.assign({},d,{_v:vma}),a1)?'tenu, mais trop prudent : ne compte pas':'✓ tenu'):'✗ écart '+(tt-pj>0?'+':'−')+R(Math.abs(tt-pj))+' s'):'–')}</div>`}</section>`}
   if(ty==='tours'){const tr=d.tr||[];const V0=[8,10,12,14];
     const rows=[0,1,2,3,4,5].map(i=>{const v=i<4?V0[i]:num(tr[i]&&tr[i].v);const pv=v?tSec(200,v):null;const t=parseT(tr[i]&&tr[i].t);const ok=t!=null&&pv?Math.abs(t-R(pv))<=(d.ad?4:2):null;
       return `<div class="srow"><b class="sl">Course ${i+1} ${okb(ok)}</b>${i<4?`<span class="pill">${v} km/h · tour en <b>${fT(pv)}</b></span>`:`<label>Vitesse choisie (km/h) ${stp(`tr.${i}.v`,d,{step:0.5,min:8,max:24,start:i===4?15:16})}</label>${pv?`<span class="pill">tour en <b>${fT(pv)}</b></span>`:''}`}
@@ -660,7 +660,11 @@ const PASS_MIN=30;
 function passage500(run,sid,a1,pj){const p8=a1==='e1'?projetFinal(run,sid,'ps'):null;return p8&&pj===projetFinal(run,sid,'e1')?p8:R(pj/2)}
 function lastReal(run,sid){const L=sessOf(cyOfSid(sid));const i=L.findIndex(s=>s.id===sid);for(let k=i-1;k>=0;k--){const d=run.seances&&run.seances[L[k].id];if(!d)continue;
   const r=p130real(d.p2)||p130real(d.p);if(r)return R(r);if(d.m130){const x=tp(d.m130.t,d.m130.p);if(x)return R(x)}}return null}
-function zstrip(T){const p=T?['0,5','2','4','3','1']:['0','1','3','2','0'];return `<div class="zs"><div>&gt;15 m avant<b>${p[0]}</b></div><div>5-15 avant<b>${p[1]}</b></div><div class="z4">± 5 m<b>${p[2]}</b></div><div>5-15 après<b>${p[3]}</b></div><div>&gt;15 m après<b>${p[4]}</b></div></div>`}
+/* 26/12/2026 · note de Terminale (protocole v6) : écart à la ligne en clair, et ce qui empêche le total */
+const ecLigne=e=>` <small>${Math.abs(e)<1?'sur la ligne':R(Math.abs(e))+' m '+(e>0?'après':'avant')}</small>`;
+const sansProjet=a=>a.sans.length?`<p class="vw">⚠ ${a.sans.map(c=>c==='C3'?'Pas de projet au 1’30':'Pas de temps visé au '+c).join(' · ')} : la note sur 12 ne peut pas être calculée.</p>`:'';
+const ptsFr=x=>String(x).replace('.',',')+(x>=2?' pts':' pt');
+function zstrip(T){const p=T?['0,5','1,5','3','2,25','0,75']:['0','1','3','2','0'];return `<div class="zs"><div>&gt;15 m avant<b>${p[0]}</b></div><div>5-15 avant<b>${p[1]}</b></div><div class="z4">± 5 m<b>${p[2]}</b></div><div>5-15 après<b>${p[3]}</b></div><div>&gt;15 m après<b>${p[4]}</b></div></div>`}
 /* graphique des tours (compteur en direct) */
 function lapChart(lt){const a=(lt||[]).map(num).filter(x=>x!=null&&x>0);if(a.length<2)return '';const mx=Math.max(...a),mn=Math.min(...a),m=a.reduce((s,x)=>s+x,0)/a.length;const W=560,H=130,B=H-20,bw=Math.min(90,W/a.length);
   const y=x=>B-x/mx*(B-22);

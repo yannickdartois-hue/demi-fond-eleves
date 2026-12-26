@@ -63,6 +63,8 @@ textarea.in{max-width:none;font-size:17px;font-weight:500;min-height:68px;resize
 .outs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:12px}
 .out{border-radius:var(--r-sm);padding:8px 12px;display:flex;flex-direction:column;background:var(--bg2)}.out span{font-size:max(12.5px,var(--fs-min,15px));font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}.out b{font-size:21px;letter-spacing:-.01em}
 .out.hi{background:linear-gradient(135deg,#0f766e,#14b8a6);color:#fff}.out.hi span{color:rgba(255,255,255,.85)}
+/* note de Terminale (protocole v6) : huit cases lues deux par deux, l'explication sous le chiffre */
+.nt6 .out span{text-transform:none;letter-spacing:0}.nt6 .out b small{display:block;font-size:max(13px,var(--fs-min,15px));font-weight:600;color:var(--muted);letter-spacing:0}
 .ok{color:var(--ok);font-weight:800}.ko{color:var(--ko);font-weight:800}
 table.tt{border-collapse:separate;border-spacing:0;width:100%;font-size:15px;border-radius:var(--r-sm);overflow:hidden;box-shadow:inset 0 0 0 1px var(--line)}
 table.tt th,table.tt td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:center}table.tt th{background:var(--soft);font-size:max(13px,var(--fs-min,15px));font-weight:800;color:var(--acc2)}

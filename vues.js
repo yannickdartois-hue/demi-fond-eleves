@@ -503,7 +503,7 @@ function blockView(b,s,run,d,vma){
     const sans=num(p.proj)==null&&vis!=null,att=!MAINP&&sans&&!p.sd&&num(p.mg)==null;
     const prud=num(p.proj)!=null&&!ambition('p130',Object.assign({},d,{_v:vma,_ref:prev}),a1,kA);
     return `<section class="card"><h3>${esc(a2)} ${who('CR')}</h3>
-     <label>Mon projet de distance (m) ${stp(a1+'.proj',d,{step:5,min:100,max:700,start:vis||300,ph:vis?String(vis):'',chk:CHK.proj})}</label>
+     ${verrou(s,e)&&num(p.proj)!=null?projFixe('Mon projet de distance',num(p.proj)+' m'):`<label>Mon projet de distance (m) ${stp(a1+'.proj',d,{step:5,min:100,max:700,start:vis||300,ph:vis?String(vis):'',chk:CHK.proj})}</label>`}
      ${sans?jeVise(a1+'.proj',vis,vis+' m',att?'L’arrivée se note ensuite.':'<b>Sans projet, ce 1’30 n’a pas de note.</b>',pf,s.id,prev?'C’est ta dernière distance, à 5 m près. ':''):''}
      ${prud?`<p class="vw">⚠ Projet prudent : il ne comptera pas comme tenu. Vise au moins ${mini} m (95 % de ${prev?'ta dernière distance':T?'ta distance à 110 % de ta VMA':'ta vitesse sur 3’'}).</p>`:''}${att?'':pronoField(s,b,d)}<p class="muted small">Je place mon plot à cette distance <b>avant</b> la ligne d’arrivée.${prev?'':calcLink({pct:R(k*100),mode:'dur',sec:90})}</p>
      ${att?'':`<p class="small"><b>Au coup de sifflet, j’étais :</b></p>${segv(a1+'.sd',d,[['av','avant la ligne'],['ap','après la ligne']])}
@@ -589,7 +589,7 @@ function blockView(b,s,run,d,vma){
   if(ty==='c500'){const c=d[a1]||{};const tt=parseT(c.t),pj=parseT(c.tp),ps=parseT(c.ps);const sx=run.sexe==='F'?'F':'G';const cib=vma&&a1!=='r1'?R(tSec(500,vma*P500)):null,pf=projetFinal(run,s.id,a1),sug=pf||cib;
     const sans=pj==null&&sug!=null,att=!MAINP&&sans&&tt==null&&ps==null,pas=pj?passage500(run,s.id,a1,pj):null;   /* att : projet pas encore validé */
     return `<section class="card"><h3>${esc(a2)} ${who('CR')}</h3>
-     <label>Mon temps visé ${tstp(a1+'.tp',d,{min:75,max:270,start:sug||(sx==='F'?165:130),ph:sug?fT(sug):'',chk:CHK.t500})}</label>
+     ${verrou(s,tt)&&pj!=null?projFixe('Mon temps visé',fT(pj)):`<label>Mon temps visé ${tstp(a1+'.tp',d,{min:75,max:270,start:sug||(sx==='F'?165:130),ph:sug?fT(sug):'',chk:CHK.t500})}</label>`}
      ${sans?jeVise(a1+'.tp',fT(sug),fT(sug),att?'Le chrono s’affiche ensuite.':s.eval?'<b>Sans temps visé, pas de note sur 12.</b>':'Sans projet, ce 500 m ne compte pas comme tenu.',pf,s.id):''}
      ${pj!=null&&vma&&!ambition('c500',Object.assign({},d,{_v:vma}),a1)?`<p class="vw">⚠ Projet prudent : il ne comptera pas comme tenu.${cib?` Ta cible : <b>${fT(cib)}</b> (112 % de ta VMA).`:''} Il compte à partir de ${fT(Math.floor(tSec(500,vma)/AMB))}.</p>`:''}${att?'':`${pronoField(s,b,d)}
      <p class="muted small">${pj?`Passage visé au 250 m : <b>${fT(pas)}</b> · vitesse ${fV(1800/pj)} km/h.`:'Repère : 2’00 au 500 m = 15 km/h.'}${calcLink({pct:112,mode:'dist',dist:500})}</p>
@@ -660,6 +660,10 @@ const PASS_MIN=30;
 function passage500(run,sid,a1,pj){const p8=a1==='e1'?projetFinal(run,sid,'ps'):null;return p8&&pj===projetFinal(run,sid,'e1')?p8:R(pj/2)}
 function lastReal(run,sid){const L=sessOf(cyOfSid(sid));const i=L.findIndex(s=>s.id===sid);for(let k=i-1;k>=0;k--){const d=run.seances&&run.seances[L[k].id];if(!d)continue;
   const r=p130real(d.p2)||p130real(d.p);if(r)return R(r);if(d.m130){const x=tp(d.m130.t,d.m130.p);if(x)return R(x)}}return null}
+/* 26/12/2026 · épreuve de Terminale (T7, T9), protocole v6 : le projet s'écrit avant la course. Arrivée notée → il ne se change plus
+   (avant : un appui sur +5 après l'arrivée rapportait jusqu'à 3 points). Le professeur, en saisie à la main, garde la main. */
+const verrou=(s,arrivee)=>s.eval&&s.id[0]==='t'&&!MAINP&&arrivee!=null;
+const projFixe=(lab,val)=>`<p class="pfx"><span>${lab}</span> <b>${val}</b> <small>🔒 écrit avant la course</small></p>`;
 /* 26/12/2026 · note de Terminale (protocole v6) : écart à la ligne en clair, et ce qui empêche le total */
 const ecLigne=e=>` <small>${Math.abs(e)<1?'sur la ligne':R(Math.abs(e))+' m '+(e>0?'après':'avant')}</small>`;
 const sansProjet=a=>a.sans.length?`<p class="vw">⚠ ${a.sans.map(c=>c==='C3'?'Pas de projet au 1’30':'Pas de temps visé au '+c).join(' · ')} : la note sur 12 ne peut pas être calculée.</p>`:'';

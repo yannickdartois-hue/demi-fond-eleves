@@ -63,7 +63,7 @@ const HELP={
   '<b>Conseil</b> : pars à l’allure de la fin, pas plus vite.'],
  p130:(b,s)=>{const T=s.id[0]==='t';return [`<b>Tu choisis ta distance projet</b> (« ✓ Je vise … », ou − et +) et tu places ton plot à cette distance <b>avant</b> la ligne d’arrivée (ex. 340 m → 140 m avant la ligne, puis un tour complet).${s.eval?(T?' C’est la course C3 de l’épreuve.':' C’est la course C2 de l’épreuve.'):''}`,
   '<b>Tous partent au même sifflet</b>, chacun de son plot, et visent la ligne à 1’30.',
-  '<b>Le coach</b> se place aux zones autour de la ligne et note si tu étais avant ou après la ligne au sifflet, et à combien de mètres.',
+  '<b>Le coach</b> se place aux zones autour de la ligne et note si tu étais avant ou après la ligne au sifflet, et à combien de mètres. Un plot tous les 5 m ; <b>entre deux plots, il prend le plus loin de la ligne</b> (7 m avant → 10).',
   T?'<b>Zones (Terminale)</b> : ± 5 m = zone 4 (3 pts) · 5 à 15 m après = zone 3 (2,25 pts) · 5 à 15 m avant = zone 2 (1,5 pt) · au-delà : 0,75 pt après, 0,5 pt avant. Projet tenu en zone 3 ou 4.'
    :'<b>Zones</b> : ± 5 m = zone 4 (la meilleure) · 5 à 15 m après = zone 3 · 5 à 15 m avant = zone 2 · au-delà = zone 1. Projet tenu en zone 3 ou 4.',
   '<b>Conseil</b> : à 45" tu dois avoir fait la moitié de ton projet.']},
@@ -510,7 +510,7 @@ function blockView(b,s,run,d,vma){
      ${sans?jeVise(a1+'.proj',vis,vis+' m',att?'L’arrivée se note ensuite.':'<b>Sans projet, ce 1’30 n’a pas de note.</b>',pf,s.id,prev?'C’est ta dernière distance, à 5 m près. ':''):''}
      ${prud?`<p class="vw">⚠ Projet prudent : il ne comptera pas comme tenu. Vise au moins ${mini} m (95 % de ${prev?'ta dernière distance':T?'ta distance à 110 % de ta VMA':'ta vitesse sur 3’'}).</p>`:''}${att?'':pronoField(s,b,d)}<p class="muted small">Je place mon plot à cette distance <b>avant</b> la ligne d’arrivée.${prev?'':calcLink({pct:R(k*100),mode:'dur',sec:90})}</p>
      ${att?'':`<p class="small"><b>Au coup de sifflet, j’étais :</b></p>${segv(a1+'.sd',d,[['av','avant la ligne'],['ap','après la ligne']])}
-     <label>à combien de mètres de la ligne ? ${stp(a1+'.mg',d,{min:0,max:200,start:0,chk:CHK.mg})}</label>
+     <label>à combien de mètres de la ligne ? ${stp(a1+'.mg',d,{step:5,min:0,max:200,start:5,chk:CHK.mg})}</label><p class="muted small">Entre deux plots : le plus loin de la ligne.</p>
      ${e!=null&&Math.abs(e)>15?`<div class="horsz"><p class="small"><b>Hors zone :</b> note la distance que tu as <b>réellement</b> parcourue (tours × 200 m + plot d’arrêt). Elle sert de départ à ton prochain projet.</p><label>Distance réellement parcourue (m) ${stp(a1+'.dr',d,{step:5,min:50,max:900,start:R(num(p.proj)+e)||300,ph:String(R(num(p.proj)+e)||'')})}</label></div>`:''}
      <div class="outs">${out('Zone',z?z[1]+(T?' · '+ptsFr(z[0]):''):'–','hi')}${out('Distance réalisée',fM(real))}${out('Projet',sans?'non validé':z?(zTenu(z,T,d.ad)?(prud?'tenu, mais trop prudent : ne compte pas':'✓ tenu'):'✗'):'–')}</div>
      ${zstrip(T)}`}</section>`}

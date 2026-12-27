@@ -41,7 +41,7 @@ window.EPS_AIDE={appli:'Demi-fond · Élève',bouton:false,publics:[
 </ol><p class="attention">Une séance pas encore envoyée est signalée par un <b>!</b> orange (bouton de séance, onglet Envoyer). Elle reste sur la tablette : envoyez-la au cours suivant.</p>`},
 {t:'Mon projet, mes zones',html:`<ul>
 <li>Un projet compte comme <b>tenu</b> s’il est atteint <b>et ambitieux</b> (au moins 95 % de ce que permet ta VMA, ou de ta dernière distance). Un projet trop prudent s’affiche « tenu, mais trop prudent : ne compte pas ».</li>
-<li>Au 1’30 : la <b>zone</b> dépend de l’écart entre ton plot et la ligne au coup de sifflet.</li>
+<li>Au 1’30 : la <b>zone</b> dépend de la distance entre toi et la ligne au coup de sifflet. Un plot tous les 5 m ; <b>entre deux plots, prends le plus loin de la ligne</b> (7 m avant → 10 m avant).</li>
 <li><b>Terminale, épreuve (T7 et T9)</b> : note sur 12 = performance sur 6 + <b>indice technique</b> sur 6. L’indice technique récompense celui qui tombe juste : 3 points pour l’arrivée au 1’30, 3 points pour tes temps visés sur les deux 500 m. Ton projet s’écrit avant la course : une fois l’arrivée notée, il ne se change plus.</li>
 <li>En Seconde, les notions arrivent séance après séance : l’étiquette <b>nouveau</b> signale ce qui apparaît aujourd’hui.</li>
 <li>Onglet <b>Moi</b> : tes courbes de progression et tes cibles calculées avec ta VMA.</li>

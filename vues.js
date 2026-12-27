@@ -137,6 +137,9 @@ const calcLink=(o)=>` <button class="lnk small" data-calc='${JSON.stringify(o)}'
 
 /* 25/12/2026 : 3’ de la S7 = « répétition générale à 95 % » (même chiffre que l'écran de cours) ; arrondi au-dessus pour rester un projet qui compte */
 const c3Pct=s=>s.id==='s7'?95:100;
+/* 27/12/2026 : mi-course du 3’ = plot juste avant la moitié (610 m → 300 m). Avant, l'arrondi montait une fois sur deux (610 m → 310 m) :
+   l'élève qui suivait ses deux repères courait une 2e moitié plus courte de 10 m et perdait le point de régularité (−5 m au plus). */
+const mi3=d=>Math.floor(d/20+1e-9)*10;
 const vise3=(s,v)=>c3Pct(s)<100?Math.ceil(dist(180,v)*c3Pct(s)/1000-1e-9)*10:R(dist(180,v)/10)*10;
 /* 25/12/2026 : projet final écrit la fois d'avant (S7 → S8, T8 → T9) : c'est lui qu'on propose le jour de l'épreuve */
 function projetFinal(run,sid,a1){const se=run.seances||{};
@@ -152,7 +155,7 @@ const jeVise=(path,val,aff,suite,pf,sid,src)=>`<button type="button" class="btn 
    La VMA se règle au pas de 0,5 directement dans l'explication (même champ « vj » que la carte des objectifs). */
 function itemsBloc(b,s,run,v){const [ty,a1,a2,a3]=b;const I=[];if(!v)return I;
   const dur=(q,pct,sec,res,plus,verbe)=>I.push({q,pct,mode:'dur',sec,res,plus,verbe:verbe||'parcourir'});
-  if(ty==='c3'&&a1==='c3'){const d3=vise3(s,v);dur('3’',c3Pct(s),180,d3+' m',`${R(d3/20)*10} m à 1’30`)}
+  if(ty==='c3'&&a1==='c3'){const d3=vise3(s,v);dur('3’',c3Pct(s),180,d3+' m',`${mi3(d3)} m à 1’30`)}
   if(ty==='p130'&&a1==='p'){const k=p130Pct(s.id),sug=R(dist(90,v*k)/5)*5;dur('1’30',R(k*100),90,sug+' m',`${R(sug/2)} m à 45" · ton projet de départ, à ajuster`)}
   if(ty==='m130')dur('1’30',105,90,'≈ '+R(dist(90,v*1.05)/5)*5+' m');
   if(ty==='i36')dur('36"',a1,36,`plot n° ${fP(v*a1/100)}`,`${R(v*a1/100*10)} m`,'atteindre le');
@@ -204,7 +207,7 @@ function objectives(s,run,v){const L=[];if(!v)return L;
     if(ty==='ser')L.push([esc(a2),[...new Map(a3.map(r=>[r[0]+'|'+r[1],r])).values()].map(r=>`${r[0]} m → ${fT(tSec(r[0],v*pctRow(r)/100))}`).join(' · '),{pct:R(pctRow(a3[0])),mode:'dist',dist:a3[0][0]}]);
     if(ty==='c500'&&a1!=='r1'){const t=tSec(500,v*P500);L.push([esc(a2)+' à 112 %',`${fT(t)} · passage au 250 m en ${fT(R(t)/2)}`,{pct:112,mode:'dist',dist:500}])}
     if(ty==='m130')L.push(['1’30 mesuré','tu mesures ta distance : environ '+R(dist(90,v*1.05)/5)*5+' m à 105 %',{pct:105,mode:'dur',sec:90}]);
-    if(ty==='c3'&&a1==='c3'){const p3=c3Pct(s),d3=vise3(s,v);L.push([(s.eval?'C1 · ':'')+`3’ à ${p3} %`,`${d3} m · mi-course ${R(d3/20)*10} m · ${fP(d3/50)} grands plots`,{pct:p3,mode:'dur',sec:180}])}
+    if(ty==='c3'&&a1==='c3'){const p3=c3Pct(s),d3=vise3(s,v);L.push([(s.eval?'C1 · ':'')+`3’ à ${p3} %`,`${d3} m · mi-course ${mi3(d3)} m · ${fP(d3/50)} grands plots`,{pct:p3,mode:'dur',sec:180}])}
     if(ty==='p130'&&a1==='p'){const prev=lastReal(run,s.id),k=p130Pct(s.id);const sug=R(dist(90,v*k)/5)*5;L.push(prev?[esc(a2.replace(/ \(.*\)/,'')),`ton dernier 1’30 : ${prev} m · vise au moins ${Math.ceil(AMB*prev/5)*5} m`]:[esc(a2.replace(/ \(.*\)/,'')),`à ${R(k*100)} % : ${sug} m · à 45" : ${R(sug/2)} m`,{pct:R(k*100),mode:'dur',sec:90}])}
     if(ty==='at')L.push(['Atelier S7',`A : 1’30 à l’allure du 3’ = ${R(dist(90,v)/5)*5} m · C : 300 m à 105 % en ${fT(300*3.6/(v*1.05))}`,{pct:105,mode:'dist',dist:300}]);
   });return L}
@@ -843,7 +846,7 @@ function ciblesView(){
   <div class="grid2">${b.runners.map((r,ri)=>{const v1=vmaOf(r,L[T?2:1].id),v2=vmaOf(r,L[L.length-1].id);const v=v2||v1;
    const rows=!v?`<tr><td>À mesurer en ${T?'T2':'S2'}</td></tr>`:T?
      `<tr><th>Plot 36" à 110 % · 120 %</th><td>n° ${fP(v*1.1)} · ${fP(v*1.2)}</td></tr><tr><th>Coupelle 1’12 à 95 %</th><td>n° ${fP(v*0.95)}</td></tr><tr><th>Récupération 3’ à 70 %</th><td>${R(dist(180,v*0.7)/10)*10} m</td></tr><tr><th>Allure du 500 m (112 %) : 250 m · 300 m</th><td>${fT(tSec(250,v*P500))} · ${fT(tSec(300,v*P500))}</td></tr><tr><th>500 m à 112 % (passage 250)</th><td>${fT(tSec(500,v*P500))} (${fT(tSec(250,v*P500))})</td></tr><tr><th>1’30 à 110 %</th><td>${R(dist(90,v*P130T)/5)*5} m</td></tr>`
-     :`<tr><th>Récupération 3’ à 70 % de la VMA estimée</th><td>${fP(v*VMA_3*0.7)} grands plots</td></tr><tr><th>3’ à 100 % (mi-course)</th><td>${R(dist(180,v)/10)*10} m (${R(dist(90,v)/10)*10} m)</td></tr><tr><th>1’30 à 105 %</th><td>${R(dist(90,v*P130S)/5)*5} m</td></tr><tr><th>125 m à l’allure du 1’30</th><td>${fT(tSec(125,v*P130S))}</td></tr>`;
+     :`<tr><th>Récupération 3’ à 70 % de la VMA estimée</th><td>${fP(v*VMA_3*0.7)} grands plots</td></tr><tr><th>3’ à 100 % (mi-course)</th><td>${R(dist(180,v)/10)*10} m (${mi3(R(dist(180,v)/10)*10)} m)</td></tr><tr><th>1’30 à 105 %</th><td>${R(dist(90,v*P130S)/5)*5} m</td></tr><tr><th>125 m à l’allure du 1’30</th><td>${fT(tSec(125,v*P130S))}</td></tr>`;
    return `<div class="sub"><h3>${esc(r.prenom)} · ${T?'VMA':'vitesse sur 3’'} ${fV(v1)}${v2&&v1&&Math.abs(v2-v1)>0.05?' → '+fV(v2):''} km/h</h3><table class="tt l">${rows}</table>
     <label class="small">VMA donnée par le prof (si pas de test) <input class="in w" data-vm="${ri}" inputmode="decimal" value="${esc(r.vmaManuelle||'')}"></label></div>`}).join('')}</div></section>`;
 }
